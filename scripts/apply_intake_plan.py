@@ -397,7 +397,7 @@ def _build_mirror_text(*, item: dict[str, Any], aggregate: dict[str, Any], case_
         "date": item["date"],
         "pages": aggregate["pages"],
         "extraction_method": aggregate["primary"],
-        "extraction_model": "haiku",
+        "extraction_model": "kimi",
         "extraction_date": _now(),
         "confidence": aggregate["confidence"],
         "ocr_reattempted": False,
@@ -956,7 +956,7 @@ def _build_index_payload(
                 "date": item["date"],
                 "source": item["source"],
                 "added": _now(),
-                "processed_by": "haiku",
+                "processed_by": "kimi",
                 "origin": {
                     "name": item["origin"]["name"],
                     "date": item["origin"].get("date"),

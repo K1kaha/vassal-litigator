@@ -45,7 +45,12 @@ def test_ocr_with_small_text_is_empty():
     assert result == {"ocr_quality": "empty", "ocr_quality_reason": "ocr produced <50 chars"}
 
 
-def test_haiku_vision_with_good_metrics_is_ok():
+def test_kimi_vision_with_good_metrics_is_ok():
+    result = classify("kimi-vision", 0.80, 1000, 3)
+    assert result == {"ocr_quality": "ok", "ocr_quality_reason": ""}
+
+
+def test_legacy_haiku_vision_remains_readable():
     result = classify("haiku-vision", 0.80, 1000, 3)
     assert result == {"ocr_quality": "ok", "ocr_quality_reason": ""}
 

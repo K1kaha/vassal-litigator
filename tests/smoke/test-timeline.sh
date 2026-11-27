@@ -4,11 +4,11 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-timeline.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-timeline.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки timeline
-по контракту 3.1c: Opus-subagent -> markdown-only + Mermaid Gantt.
+по контракту 3.1c: legal-analyst -> markdown-only + Mermaid Gantt.
 EOF
 }
 
@@ -56,16 +56,16 @@ cat <<'EOF' | sed \
 __SMOKE_CASE__
 
 ПРЕДУСЛОВИЯ:
-- Claude Code запущен в окружении, где доступен \`Task(model=opus)\`
+- Kimi Work запущен в окружении, где доступен \`Agent(subagent_type="legal-analyst")\`
 - В этом каталоге уже выполнены \`init-case\` и intake на fixture-документах,
   либо ты сделаешь это перед запуском timeline
 
 ШАГИ:
 1. Перейди в smoke-директорию:
    cd "__SMOKE_CASE__"
-2. Запусти Claude Code в этой папке.
+2. Запусти Kimi Work в этой папке.
 3. Если intake ещё не выполнен в этом каталоге, сначала выполни init-case + intake на fixture-документах.
-4. Выполни: /vassal-litigator-cc:timeline
+4. Выполни: /vassal-litigator:timeline
 5. В preview выбери политику extend или rebuild.
 6. Подтверди apply.
 

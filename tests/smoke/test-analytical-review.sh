@@ -4,11 +4,11 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-analytical-review.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-analytical-review.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки legal-review
-по ветке Ф5a: Opus-subagent -> markdown + Mermaid -> Sonnet-subagent -> arbitrum-docx.
+по ветке Ф5a: legal-analyst -> Markdown + Mermaid -> встроенный DOCX formatter.
 EOF
 }
 
@@ -56,17 +56,17 @@ cat <<'EOF' | sed \
 __SMOKE_CASE__
 
 ПРЕДУСЛОВИЯ:
-- Claude Code запущен в окружении, где доступен `Task(model=opus)`
-- Доступен formatter `arbitrum-docx`
+- Kimi Work запущен в окружении, где доступен `Agent(subagent_type="legal-analyst")`
+- Доступен встроенный `scripts/render_docx.py` и локальное Python-окружение
 - В этом каталоге уже выполнены `init-case` и intake на fixture-документах,
   либо ты сделаешь это перед запуском legal-review
 
 ШАГИ:
 1. Перейди в smoke-директорию:
    cd "__SMOKE_CASE__"
-2. Запусти Claude Code в этой папке.
+2. Запусти Kimi Work в этой папке.
 3. Если intake ещё не выполнен, сначала сделай init-case + intake на fixture-документах.
-4. Выполни: /vassal-litigator-cc:legal-review
+4. Выполни: /vassal-litigator:legal-review
 5. Подтверди preview/apply.
 
 ОЖИДАЕМЫЙ РЕЗУЛЬТАТ:

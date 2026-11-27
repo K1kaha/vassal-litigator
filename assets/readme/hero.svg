@@ -17,7 +17,7 @@
     <text x="0" y="18"
           fill="#7C2135"
           font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-          font-size="18" font-weight="700" letter-spacing="3">CLAUDE COWORK · СУДЕБНАЯ РАБОТА</text>
+          font-size="18" font-weight="700" letter-spacing="3">KIMI WORK · СУДЕБНАЯ РАБОТА</text>
 
     <text x="0" y="103"
           fill="#15243B"
@@ -64,7 +64,7 @@
     <text x="331" y="43"
           fill="#D9B765"
           font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
-          font-size="17" text-anchor="end">v0.7</text>
+          font-size="17" text-anchor="end">v0.8</text>
 
     <text x="24" y="101"
           fill="#7C2135"

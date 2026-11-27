@@ -98,7 +98,7 @@ def extract_pdf_ocr(filepath: str, pages: int) -> dict:
         "method": "none",
         "confidence": "low",
         "pages": pages,
-        "warnings": ["Не удалось извлечь текст. Требуется LLM fallback (Read tool)."]
+        "warnings": ["Не удалось извлечь текст. Требуется повторный vision-OCR через Kimi."]
     }
 
 
@@ -178,7 +178,7 @@ def extract_image_ocr(filepath: str) -> dict:
         "method": "none",
         "confidence": "low",
         "pages": 1,
-        "warnings": ["Не удалось распознать. Требуется LLM fallback (Read tool для изображения)."]
+        "warnings": ["Не удалось распознать. Требуется ReadMediaFile или навык reocr."]
     }
 
 
@@ -200,7 +200,7 @@ def extract(filepath: str) -> dict:
             "method": "none",
             "confidence": "low",
             "pages": 0,
-            "warnings": [f"Формат {ext} не поддерживается программно. Используй Read tool."]
+            "warnings": [f"Формат {ext} не поддерживается программно. Нужна конвертация через LibreOffice или ручная обработка."]
         }
     else:
         return {

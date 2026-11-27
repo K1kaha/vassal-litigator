@@ -1,0 +1,28 @@
+{
+  "name": "vassal-litigator",
+  "version": "0.8.0",
+  "description": "Ведение судебных дел в Kimi Work: от приёма материалов клиента до кассационной жалобы.",
+  "author": {
+    "name": "Ian Strigov; Kimi Work adaptation by K1kaha"
+  },
+  "homepage": "https://github.com/K1kaha/vassal-litigator",
+  "license": "GPL-3.0",
+  "keywords": [
+    "legal",
+    "litigation",
+    "russian-law",
+    "document-management",
+    "kimi-work"
+  ],
+  "skills": "./skills/",
+  "agents": "./agents/",
+  "commands": "./commands/",
+  "interface": {
+    "displayName": "Вассал-Литигатор",
+    "shortDescription": "Систематизация материалов, правовой анализ и процессуальные документы",
+    "longDescription": "Рабочая система для ведения судебного дела: OCR и реестр документов, хронология, правовая позиция, подготовка к заседанию, апелляционная и кассационная жалобы. Юрист подтверждает каждое значимое действие.",
+    "developerName": "Ian Strigov / K1kaha",
+    "websiteURL": "https://github.com/K1kaha/vassal-litigator",
+    "defaultLocale": "ru-RU"
+  }
+}

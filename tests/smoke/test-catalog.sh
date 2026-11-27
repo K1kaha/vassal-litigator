@@ -4,7 +4,7 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-catalog.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-catalog.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/ или /private/tmp/.
 Скрипт готовит smoke-окружение, запускает generate_table.py и проверяет
@@ -164,5 +164,5 @@ seed_empty_documents_case "$EMPTY_DOCS_CASE"
 run_generate_table "$EMPTY_DOCS_CASE"
 assert_catalog_output "$EMPTY_DOCS_CASE" "empty-documents"
 
-# Проверка обогащения summary и записи в history.md требует live-сессию Claude-main,
+# Проверка обогащения summary и записи в history.md требует live-сессию основной агент,
 # поэтому остаётся вне smoke и должна подтверждаться отдельным интеграционным прогоном.

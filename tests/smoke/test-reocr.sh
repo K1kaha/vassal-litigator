@@ -4,12 +4,12 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-reocr.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-reocr.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение для reocr: плохой скан сначала должен получить
-`ocr_quality: low` после intake, затем после `/vassal-litigator-cc:reocr` перейти
-в `haiku-vision` с `ocr_reattempted: true`.
+`ocr_quality: low` после intake, затем после `/vassal-litigator:reocr` перейти
+в `kimi-vision` с `ocr_reattempted: true`.
 EOF
 }
 
@@ -68,8 +68,8 @@ $SMOKE_CASE
 ШАГИ:
 1. Перейди в smoke-директорию:
    cd "$SMOKE_CASE"
-2. Запусти Claude Code в этой папке.
-3. Выполни /vassal-litigator-cc:init-case и дождись завершения базового intake.
+2. Запусти Kimi Work в этой папке.
+3. Выполни /vassal-litigator:init-case и дождись завершения базового intake.
 4. Найди doc-ID плохого скана и проверь, что после intake он имеет `ocr_quality: low`:
    export SMOKE_CASE="$SMOKE_CASE"; export PLUGIN_ROOT="$PLUGIN_ROOT"
    source "\$SMOKE_CASE/.smoke-fulltext.sh"
@@ -128,8 +128,8 @@ print((case / mirror_rel).stat().st_size)
 PY
 )
    export VISION_RAW="$SMOKE_CASE/.smoke-vision-raw.md"
-6. Выполни: /vassal-litigator-cc:reocr \$BAD_SCAN_ID
-7. В CI/ручной отладке сохрани сырой markdown OUTPUT Haiku-subagent до перезаписи зеркала в:
+6. Выполни: /vassal-litigator:reocr \$BAD_SCAN_ID
+7. В CI/ручной отладке сохрани сырой markdown OUTPUT document-classifier до перезаписи зеркала в:
    \$VISION_RAW
 8. Проверь результат reocr:
    python3 - <<'PYEOF'
@@ -153,8 +153,8 @@ else:
         errors.append(f"ocr_quality_reason should be empty string in {bad_id}, got {doc.get('ocr_quality_reason')!r}")
     if doc.get("ocr_reattempted") is not True:
         errors.append(f"ocr_reattempted should be True in {bad_id}, got {doc.get('ocr_reattempted')!r}")
-    if doc.get("extraction_method") != "haiku-vision":
-        errors.append(f"extraction_method should be 'haiku-vision' in {bad_id}, got {doc.get('extraction_method')!r}")
+    if doc.get("extraction_method") != "kimi-vision":
+        errors.append(f"extraction_method should be 'kimi-vision' in {bad_id}, got {doc.get('extraction_method')!r}")
 
 if errors:
     print("FAIL:")
@@ -230,15 +230,15 @@ else:
             )
 
     extraction_method = after_frontmatter.get("extraction_method")
-    if extraction_method != "haiku-vision":
+    if extraction_method != "kimi-vision":
         errors.append(
-            f"frontmatter extraction_method should be 'haiku-vision', got {extraction_method!r}"
+            f"frontmatter extraction_method should be 'kimi-vision', got {extraction_method!r}"
         )
 
     extraction_model = after_frontmatter.get("extraction_model")
-    if not isinstance(extraction_model, str) or not extraction_model.lower().startswith("haiku"):
+    if not isinstance(extraction_model, str) or not extraction_model.lower().startswith("kimi"):
         errors.append(
-            f"frontmatter extraction_model should start with 'haiku', got {extraction_model!r}"
+            f"frontmatter extraction_model should start with 'kimi', got {extraction_model!r}"
         )
 
     ocr_reattempted = after_frontmatter.get("ocr_reattempted")
@@ -273,7 +273,7 @@ PYEOF
 
 ОЖИДАЕМЫЙ РЕЗУЛЬТАТ:
 - после intake запись `плохой-скан.jpg` имеет `ocr_quality: low`
-- после `/reocr` та же запись имеет `ocr_quality: ok`, `ocr_quality_reason: ""`, `ocr_reattempted: true`, `extraction_method: haiku-vision`
+- после `/reocr` та же запись имеет `ocr_quality: ok`, `ocr_quality_reason: ""`, `ocr_reattempted: true`, `extraction_method: kimi-vision`
 - зеркало `doc-NNN.md` переписано: изменились и размер, и mtime, overwrite-only поля обновлены ожидаемыми значениями, а все остальные frontmatter-поля сохранены
 - `.vassal/history.md` содержит запись `reocr`
 - полнотекстовость проверяется через `assert_mirror_vision_full`, а не через `assert_mirror_full`

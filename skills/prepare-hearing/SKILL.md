@@ -1,24 +1,31 @@
 ---
 name: prepare-hearing
 description: >
-  Подготовка к заседанию по multi-document ветке: Opus-subagent собирает red/blue-team
-  заметки и набор ходатайств, Sonnet-main парсит сегменты по контракту 3.1b,
-  Sonnet-subagent оформляет каждый процессуальный документ через arbitrum-docx.
+  Подготовка к заседанию по multi-document ветке: legal-analyst собирает red/blue-team
+  заметки и набор ходатайств, основной агент парсит сегменты по контракту 3.1b,
+  встроенный DOCX formatter оформляет каждый процессуальный документ.
   Используй, когда юрист просит подготовиться к заседанию, собрать ходатайства,
   письменные пояснения или иные процессуальные документы к конкретной дате.
 ---
 
 # prepare-hearing — Подготовка к заседанию
 
-Скилл следует контрактам 3.1b и 3.2 из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Итог ветки Ф5c: один `notes.md` и `N` файлов `ходатайство-*.docx` в каталоге заседания.
+Скилл следует контрактам 3.1b и 3.2 из [shared/agent-dispatch.md](${KIMI_SKILL_DIR}/../../shared/agent-dispatch.md). Итог ветки Ф5c: один `notes.md` и `N` файлов `ходатайство-*.docx` в каталоге заседания.
+
+## Python и зависимости
+
+1. Выполни read-only проверку: `python3 "${KIMI_SKILL_DIR}/../../scripts/check_dependencies.py" --format json`.
+2. Если `ready=true`, используй значение поля `python` как переменную `PYTHON` для всех скриптов навыка.
+3. Если `ready=false`, покажи недостающие пакеты и попроси разрешения выполнить `bash "${KIMI_SKILL_DIR}/../../scripts/setup.sh"`. Не запускай установку без подтверждения. После установки повтори проверку.
+4. Отсутствие необязательных системных утилит не блокирует весь навык: сообщи, какие форматы или операции будут недоступны.
 
 ## Предусловия
 
 - Существует `.vassal/case.yaml`.
 - Существует `.vassal/index.yaml`.
 - Есть хотя бы одно зеркало в `.vassal/mirrors/doc-*.md`.
-- Доступен `Task(model=opus)`.
-- Доступен formatter `arbitrum-docx`.
+- Для отдельного контекста используй соответствующего Kimi-агента; при недоступном делегировании выполни тот же контракт в основном агенте.
+- Доступны `${KIMI_SKILL_DIR}/../../scripts/render_docx.py` и Python-пакет `python-docx`.
 
 ## Переменные сессии
 
@@ -30,7 +37,7 @@ description: >
 - `staging_dir` = временный каталог внутри `{{hearings_root}}`, созданный через `mktemp -d` или эквивалент, для полной сборки батча до публикации
 - `notes_path` = `{{hearing_dir}}/notes.md`
 
-## Фаза 1 — Preview (main-Sonnet)
+## Фаза 1 — Preview (основной агент)
 
 1. Прочитай `.vassal/case.yaml` и `.vassal/index.yaml`.
 2. Найди доступные источники:
@@ -50,12 +57,11 @@ description: >
    - что повторный запуск на ту же дату допускается только с `--force`, а публикация идёт через временный каталог с атомарным переносом.
 6. Дождись подтверждения.
 
-## Фаза 2 — Apply (main-Sonnet + Opus-subagent + Sonnet-subagent)
+## Фаза 2 — Apply (основной агент + legal-analyst + встроенный DOCX formatter)
 
-1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
-2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1b:
+1. Перед любым `Agent(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
+2. Собери prompt legal-analyst по контрактам 3.0 и 3.1b:
    - `ROLE`: `Ты юрист-аналитик в скилле prepare-hearing.`
-   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
    - `CONTEXT`:
      - `case_root`
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
@@ -70,16 +76,15 @@ description: >
    - `OUTPUT`: единый markdown строго из двух типов блоков:
      - `## Заметки`
      - `## Ходатайство N: <тема>` + тело + финальная строка `READY_FOR_DOCX: processual`
-3. Вызови `Task` с параметрами:
-   - `subagent_type: "general-purpose"`
-   - `model: "opus"`
+3. Вызови `Agent` с параметрами:
+   - `subagent_type: "legal-analyst"`
    - `description`: 3-5 слов
 4. Проверь OUTPUT через валидационный скрипт:
-   - передай полный текст OUTPUT Opus-subagent в
-     `python3 "$PLUGIN_ROOT/scripts/validate_opus_output.py" --skill prepare-hearing --contract 3.1b --stdin`;
+   - передай полный текст OUTPUT legal-analyst в
+     `"$PYTHON" "${KIMI_SKILL_DIR}/../../scripts/validate_agent_output.py" --skill prepare-hearing --contract 3.1b --stdin`;
    - скрипт должен вернуть `valid=true`.
-5. Если `valid=false`, ровно один раз перезапусти Opus-subagent с напоминанием о контракте 3.1b и формате сегментов `## Ходатайство N: ...`, затем повтори валидацию тем же скриптом.
-   Если и после retry `valid=false`, верни `PARSE_FAILED` и остановись без запуска Sonnet-subagent.
+5. Если `valid=false`, ровно один раз перезапусти legal-analyst с напоминанием о контракте 3.1b и формате сегментов `## Ходатайство N: ...`, затем повтори валидацию тем же скриптом.
+   Если и после retry `valid=false`, верни `PARSE_FAILED` и остановись без запуска встроенный DOCX formatter.
 6. До любых записей вычисли полный batch публикации:
    - всё до первого блока `## Ходатайство ...` подготовь как содержимое будущего `notes.md`, но пока не записывай на диск;
    - создай `{{hearings_root}}`, если он отсутствует;
@@ -94,12 +99,11 @@ description: >
    - `doc_name` = `ходатайство-{{index}}-<slug(title)>.docx`;
    - проверь, что имена файлов уникальны внутри batch.
 8. Запиши `notes.md` и все `.docx` только в `{{staging_dir}}`, а не в `{{hearing_dir}}`.
-9. Для каждого сегмента запусти Sonnet-subagent по контракту 3.2:
-   - `markdown_input` = `body`
-   - `case_meta` = поля из `.vassal/case.yaml`
-   - `out_dir` = `{{staging_dir}}`
-   - `doc_name` = вычисленное имя файла
-10. Если Sonnet-subagent возвращает `SKILL_UNAVAILABLE`, main-Sonnet сам вызывает `arbitrum-docx` для этого сегмента.
+9. Для каждого сегмента сохрани `body` во временный Markdown-файл в `{{staging_dir}}` и запусти встроенный DOCX formatter по контракту 3.2:
+   ```bash
+   "$PYTHON" "${KIMI_SKILL_DIR}/../../scripts/render_docx.py" --input "<segment_markdown_path>" --output "{{staging_dir}}/{{doc_name}}" --doc-type processual --case "<case_root>/.vassal/case.yaml"
+   ```
+10. После успешной генерации всех DOCX удали временные Markdown-файлы сегментов. Если хотя бы один вызов завершился ошибкой, останови batch.
 11. Если хотя бы один сегмент не сформирован, проверка путей не пройдена, либо formatter падает:
    - удали `{{staging_dir}}`;
    - не записывай `notes.md` в финальный каталог;
@@ -108,7 +112,7 @@ description: >
    - без `--force`: переименуй `{{staging_dir}}` в `{{hearing_dir}}`;
    - с `--force`: сначала атомарно отведи старый `{{hearing_dir}}` в резервный sibling-каталог, затем атомарно переименуй `{{staging_dir}}` в `{{hearing_dir}}`, после успеха удали резервную копию.
 
-## Фаза 3 — Verify (main-Sonnet)
+## Фаза 3 — Verify (основной агент)
 
 1. Проверь, что существует `{{notes_path}}`.
 2. Проверь, что в `{{hearing_dir}}` созданы `N` файлов `ходатайство-*.docx`, где `N` равно числу валидных сегментов.
@@ -124,7 +128,7 @@ description: >
 
 - Не объединять несколько ходатайств в один `.docx`.
 - Не пропускать секцию `## Заметки`.
-- Не записывать `notes.md` через `arbitrum-docx`.
+- Не записывать `notes.md` через `встроенный DOCX formatter`.
 - Не использовать single-document ветку 3.1a для `prepare-hearing`.
 - Не публиковать файлы напрямую в `{{hearing_dir}}`: сначала полный batch в `{{staging_dir}}`, потом атомарный перенос.
 - Не принимать `hearing_date`, не проходящий строгую маску `YYYY-MM-DD`.
@@ -133,8 +137,10 @@ description: >
 
 ## Блокер
 
-Если `Task(model=opus)` недоступен, дважды возвращает невалидный multi-document OUTPUT, или хотя бы один сегмент не проходит парсинг/форматирование:
+Если дважды получен невалидный OUTPUT или formatter вернул ошибку:
 
-- сообщи Сюзерену конкретную ошибку;
-- не запускай частичную генерацию по невалидным сегментам;
-- не подменяй контракт 3.1b ручной нарезкой произвольного текста.
+- покажи Сюзерену конкретную причину;
+- не создавай частичные итоговые файлы;
+- не ослабляй контракт и не пропускай валидацию.
+
+При недоступном делегировании выполни тот же контракт в основном агенте.

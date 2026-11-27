@@ -2,13 +2,15 @@
 .DS_Store
 ._*
 
-# Claude local settings
-.claude/
+# Local agent settings
+.kimi-code/
+.kimi/
 
 # Python
 __pycache__/
 *.pyc
 *.pyo
+.pytest_cache/
 .venv/
 venv/
 

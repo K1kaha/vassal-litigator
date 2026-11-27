@@ -1,7 +1,9 @@
 ---
-description: Перепроверить OCR плохо распознанных документов через Haiku vision
+description: Перепроверить OCR плохо распознанных документов через Kimi vision
 ---
 
-Запусти skill `reocr` с аргументами: $ARGUMENTS
+Загрузи навык `vassal-litigator:reocr` через Skill tool и выполни его контракт целиком.
 
-Формат: `/vassal-litigator-cc:reocr [--force] [doc-NNN ...]`
+Аргументы пользователя: `$ARGUMENTS`
+
+Формат: `/vassal-litigator:reocr [--force] [doc-NNN ...]`.

@@ -7,13 +7,13 @@ MD-зеркало — это полнотекстовое markdown-предст�
 ```markdown
 ---
 id: doc-001
-source: "Материалы от клиента/Договоры/2025-06-01 ООО Ромашка Договор поставки №47.pdf"
+source: "Материалы от клиента/2025-06-01 ООО Ромашка Договор поставки №47.pdf"
 type: договор
 title: "Договор поставки №47"
 date: 2025-06-01
 pages: 12
 extraction_method: pdf-text
-extraction_model: haiku
+extraction_model: kimi
 extraction_date: 2026-03-26
 confidence: high
 ---
@@ -39,11 +39,11 @@ confidence: high
 | title | да | Название документа |
 | date | нет | Дата документа |
 | pages | нет | Количество страниц |
-| extraction_method | да | pdf-text, ocr, docx-parse, image-read, manual |
-| extraction_model | нет | Модель, выполнившая извлечение (haiku, sonnet) |
+| extraction_method | да | pdf-text, ocr, docx-parse, text-read, kimi-vision, image-read, manual, none |
+| extraction_model | нет | Среда извлечения; для новых vision-прогонов — `kimi` |
 | extraction_date | да | Дата создания зеркала |
 | confidence | да | high, medium, low или float 0.0-1.0 |
-| ocr_reattempted | нет | true, если зеркало перезаписано через `/reocr` |
+| ocr_reattempted | нет | true, если зеркало перезаписано через `/vassal-litigator:reocr` |
 
 ## Правила создания
 
@@ -59,9 +59,9 @@ confidence: high
 
 - `pdf-text` — PDF с текстовым слоем, извлечён программно
 - `ocr` — распознан через tesseract/ocrmypdf
-- `docx-parse` — извлечён из .docx через python-docx или Read tool
-- `haiku-vision` — повторное распознавание через Haiku vision в скилле `reocr`
-- `image-read` — изображение прочитано через LLM (Haiku vision)
+- `docx-parse` — извлечён из .docx через python-docx
+- `kimi-vision` — повторное распознавание через Kimi vision в скилле `reocr`
+- `image-read` — изображение прочитано через LLM (Kimi vision)
 - `manual` — текст введён вручную
 
 ## Уровни уверенности (confidence)

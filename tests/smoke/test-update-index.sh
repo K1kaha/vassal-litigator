@@ -4,7 +4,7 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-update-index.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-update-index.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки update-index
@@ -66,8 +66,8 @@ __SMOKE_CASE__
 ШАГИ:
 1. Перейди в smoke-директорию:
    cd "__SMOKE_CASE__"
-2. Запусти Claude Code в этой папке.
-3. Выполни /vassal-litigator-cc:init-case и дождись завершения базового intake.
+2. Запусти Kimi Work в этой папке.
+3. Выполни /vassal-litigator:init-case и дождись завершения базового intake.
 4. Подготовь новый файл для режима добавления:
    cp "__PAYLOAD_DIR__/большой-договор-update-index.pdf" "__SMOKE_CASE__/Материалы от клиента/2026-04-22 Большой документ для update-index.pdf"
 5. Подготовь устаревшее зеркало для режима пересоздания:
@@ -89,7 +89,7 @@ PY
    export STALE_FILE=\$(source_of_id "\$STALE_ID")
    cp "__PAYLOAD_DIR__/большой-договор-update-index.pdf" "__SMOKE_CASE__/\$STALE_FILE"
    touch -m "__SMOKE_CASE__/\$STALE_FILE"
-6. Выполни: /vassal-litigator-cc:update-index
+6. Выполни: /vassal-litigator:update-index
 7. Проверь preview:
    - новый файл `2026-04-22 Большой документ для update-index.pdf` попал в режим добавления
    - `\$STALE_ID` попал в список устаревших зеркал

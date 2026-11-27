@@ -4,7 +4,7 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-add-opponent.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-add-opponent.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки add-opponent
@@ -63,17 +63,17 @@ $SMOKE_CASE
 ШАГИ:
 1. Перейди в smoke-директорию:
    cd "$SMOKE_CASE"
-2. Запусти Claude Code в этой папке.
-3. Выполни /vassal-litigator-cc:init-case и дождись завершения базового intake.
+2. Запусти Kimi Work в этой папке.
+3. Выполни /vassal-litigator:init-case и дождись завершения базового intake.
 4. Добавь новую поставку оппонента:
    cp "$PAYLOAD_DIR/большой-отзыв-ответчика.pdf" "$SMOKE_CASE/Входящие документы/большой-отзыв-ответчика.pdf"
-5. Выполни: /vassal-litigator-cc:add-opponent
+5. Выполни: /vassal-litigator:add-opponent
 6. Проверь preview:
    - найден один новый файл
    - выбран оппонент из карточки дела
    - план создаёт новую процессуальную папку и doc-ID
 7. Подтверди apply.
-8. Если после apply будет предложен экспресс-анализ Opus, его можно подтвердить отдельно; файловая проверка на этом не зависит.
+8. Если после apply будет предложен экспресс-анализ legal-analyst, его можно подтвердить отдельно; файловая проверка на этом не зависит.
 
 ОЖИДАЕМЫЙ РЕЗУЛЬТАТ:
 - создан raw-батч .vassal/raw/opponent-ГГГГ-ММ-ДД/ с копией большой-отзыв-ответчика.pdf

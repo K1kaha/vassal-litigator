@@ -17,7 +17,7 @@ import math
 import sys
 
 
-KNOWN_METHODS = {"pdf-text", "docx-parse", "text-read", "ocr", "haiku-vision", "none"}
+KNOWN_METHODS = {"pdf-text", "docx-parse", "text-read", "ocr", "kimi-vision", "haiku-vision", "none"}
 CATEGORY_TO_CONFIDENCE = {
     "high": 0.9,
     "medium": 0.65,
@@ -100,7 +100,7 @@ def classify(
             "ocr_quality_reason": f"ocr below threshold ({_format_reason('ocr', coerced, total_chars, pages)})",
         }
 
-    if normalized_method == "haiku-vision":
+    if normalized_method in {"kimi-vision", "haiku-vision"}:
         coerced = _coerce_confidence(confidence)
         if coerced is None:
             return {
@@ -116,7 +116,8 @@ def classify(
         return {
             "ocr_quality": "low",
             "ocr_quality_reason": (
-                f"haiku-vision below threshold ({_format_reason('haiku-vision', coerced, total_chars, pages)})"
+                f"{normalized_method} below threshold "
+                f"({_format_reason(normalized_method, coerced, total_chars, pages)})"
             ),
         }
 

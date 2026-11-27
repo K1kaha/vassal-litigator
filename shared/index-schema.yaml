@@ -30,7 +30,7 @@ documents:
 
     source: "client"                      # client | opponent | court | public
     added: "2026-03-26"                   # Дата добавления в индекс
-    processed_by: "haiku"                 # Модель, обработавшая документ
+    processed_by: "kimi"                  # Среда, обработавшая документ
 
     # Происхождение файла
     origin:

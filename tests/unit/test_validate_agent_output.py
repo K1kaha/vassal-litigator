@@ -1,19 +1,20 @@
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 
 def _script_path() -> Path:
-    return Path(__file__).resolve().parents[2] / "scripts" / "validate_opus_output.py"
+    return Path(__file__).resolve().parents[2] / "scripts" / "validate_agent_output.py"
 
 
 def _fixture_path(name: str) -> Path:
-    return Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "opus_outputs" / name
+    return Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "agent_outputs" / name
 
 
 def _run_validator(*, contract: str, skill: str, stdin_text: str | None = None, input_file: Path | None = None):
     args = [
-        "python3",
+        sys.executable,
         str(_script_path()),
         "--contract",
         contract,
@@ -140,7 +141,7 @@ def test_3_1c_analyze_hearing_positive_with_required_sections():
 def test_stdin_and_input_file_are_mutually_exclusive():
     result = subprocess.run(
         [
-            "python3",
+            sys.executable,
             str(_script_path()),
             "--contract",
             "3.1a",

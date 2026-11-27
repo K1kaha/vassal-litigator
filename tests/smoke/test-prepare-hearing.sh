@@ -4,11 +4,11 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-prepare-hearing.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-prepare-hearing.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки prepare-hearing
-по ветке Ф5c: Opus-subagent -> multi-document markdown -> N docx + notes.md.
+по ветке Ф5c: legal-analyst -> multi-document markdown -> N docx + notes.md.
 EOF
 }
 
@@ -47,7 +47,7 @@ mkdir -p "$SMOKE_CASE"
 cp -R "$PLUGIN_ROOT/tests/fixtures/dummy-case/Входящие документы" "$SMOKE_CASE/"
 cp "$PLUGIN_ROOT/tests/fixtures/dummy-case/case-initial.yaml" "$SMOKE_CASE/.vassal-case-initial.yaml"
 
-cat > "$SMOKE_CASE/.fixture-prepare-hearing-opus.md" <<'EOF'
+cat > "$SMOKE_CASE/.fixture-prepare-hearing-agent.md" <<'EOF'
 ## Заметки
 ### Blue team
 - Подтвердить приобщение переписки и акта сверки.
@@ -79,27 +79,27 @@ cat <<'EOF' | sed \
 __SMOKE_CASE__
 
 ПРЕДУСЛОВИЯ:
-- Claude Code запущен в окружении, где доступен `Task(model=opus)`
-- Доступен formatter `arbitrum-docx`
+- Kimi Work запущен в окружении, где доступен `Agent(subagent_type="legal-analyst")`
+- Доступен встроенный `scripts/render_docx.py` и локальное Python-окружение
 - В этом каталоге уже выполнены `init-case`, intake и желательно `build-position`
 
 ДЕТЕРМИНИСТИЧЕСКАЯ ЗАГОТОВКА:
-- В `__SMOKE_CASE__/.fixture-prepare-hearing-opus.md` записан эталонный multi-document OUTPUT
+- В `__SMOKE_CASE__/.fixture-prepare-hearing-agent.md` записан эталонный multi-document OUTPUT
   с двумя блоками `## Ходатайство N: ...`. Используй его как проверочную форму,
   если хочешь быстро сверить парсинг ветки 3.1b.
 
 ШАГИ:
 1. Перейди в smoke-директорию:
    cd "__SMOKE_CASE__"
-2. Запусти Claude Code в этой папке.
+2. Запусти Kimi Work в этой папке.
 3. Если база дела ещё не подготовлена, сначала выполни init-case + intake.
-4. Выполни: /vassal-litigator-cc:prepare-hearing
+4. Выполни: /vassal-litigator:prepare-hearing
 5. Подтверди preview/apply.
-6. Сравни Opus-output со структурой из `.fixture-prepare-hearing-opus.md`:
+6. Сравни OUTPUT legal-analyst со структурой из `.fixture-prepare-hearing-agent.md`:
    - `## Заметки`
    - минимум два блока `## Ходатайство N: <тема>`
    - каждый блок завершается `READY_FOR_DOCX: processual`
-7. Если main не сохраняет полный multi-document markdown сам, сохрани фактический Opus-output в `__SMOKE_CASE__/.captured-prepare-hearing-opus.md`, иначе точная сверка числа ходатайств с числом `.docx` невалидна.
+7. Если main не сохраняет полный multi-document markdown сам, сохрани фактический OUTPUT legal-analyst в `__SMOKE_CASE__/.captured-prepare-hearing-agent.md`, иначе точная сверка числа ходатайств с числом `.docx` невалидна.
 
 ОЖИДАЕМЫЙ РЕЗУЛЬТАТ:
 - В `hearings/YYYY-MM-DD/` создан `notes.md`
@@ -117,7 +117,7 @@ import sys
 
 notes = list(pathlib.Path('.').glob('**/hearings/*/notes.md'))
 motions = list(pathlib.Path('.').glob('**/hearings/*/ходатайство-*.docx'))
-captured = pathlib.Path('.captured-prepare-hearing-opus.md')
+captured = pathlib.Path('.captured-prepare-hearing-agent.md')
 
 print('notes=', notes)
 print('motions=', motions)
@@ -126,14 +126,14 @@ if not notes:
     print('FAIL: notes.md not found')
     sys.exit(1)
 if not captured.is_file():
-    print('FAIL: missing .captured-prepare-hearing-opus.md with actual Opus output')
+    print('FAIL: missing .captured-prepare-hearing-agent.md with actual legal-analyst output')
     sys.exit(1)
 
 motion_blocks = re.findall(r'^## Ходатайство \d+: .+$', captured.read_text(encoding='utf-8'), flags=re.MULTILINE)
 print('captured_motion_blocks=', len(motion_blocks))
 
 if len(motion_blocks) == 0:
-    print('FAIL: no motion blocks found in captured Opus output')
+    print('FAIL: no motion blocks found in captured legal-analyst output')
     sys.exit(1)
 if len(motions) != len(motion_blocks):
     print(f'FAIL: expected exactly {len(motion_blocks)} motion docx files, got {len(motions)}')

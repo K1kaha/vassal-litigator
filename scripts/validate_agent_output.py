@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-validate_opus_output.py — единый валидатор OUTPUT Opus-субагентов для контрактов 3.1a/3.1b/3.1c.
+validate_agent_output.py — единый валидатор OUTPUT legal-analyst для контрактов 3.1a/3.1b/3.1c.
 
 Использование:
-    python3 validate_opus_output.py (--input-file <path> | --stdin) \
+    python3 validate_agent_output.py (--input-file <path> | --stdin) \
         --contract {3.1a,3.1b,3.1c} --skill <skill-name>
 """
 
@@ -75,7 +75,7 @@ ANALYZE_HEARING_RECOMMENDED_SECTIONS = {
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Validate Opus OUTPUT contract format for legal skills."
+        description="Validate legal-analyst OUTPUT contract format for legal skills."
     )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--input-file", dest="input_file", help="Путь к markdown OUTPUT")
@@ -88,7 +88,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--contract",
         required=True,
         choices=("3.1a", "3.1b", "3.1c"),
-        help="Контракт Opus-ветки",
+        help="Контракт аналитической ветки",
     )
     parser.add_argument(
         "--skill",

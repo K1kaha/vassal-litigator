@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import sys
+import uuid
 from pathlib import Path
 
 SUPPORTED = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".heic"}
@@ -44,27 +45,38 @@ def convert(inputs: list[str], out_path: str) -> dict:
 
     pdf = fitz.open()
     pages = 0
+    temporary: Path | None = None
     try:
         for src in inputs:
+            img_doc = None
+            page_doc = None
             try:
                 img_doc = fitz.open(src)
+                pdf_bytes = img_doc.convert_to_pdf()
+                page_doc = fitz.open("pdf", pdf_bytes)
+                pdf.insert_pdf(page_doc)
+                pages += page_doc.page_count
             except Exception as exc:
-                warnings.append(f"Не удалось открыть {src}: {exc}")
-                continue
-            pdf_bytes = img_doc.convert_to_pdf()
-            img_doc.close()
-            page_doc = fitz.open("pdf", pdf_bytes)
-            pdf.insert_pdf(page_doc)
-            pages += page_doc.page_count
-            page_doc.close()
+                warnings.append(f"Не удалось сконвертировать {src}: {exc}")
+            finally:
+                if page_doc is not None:
+                    page_doc.close()
+                if img_doc is not None:
+                    img_doc.close()
 
         if pages == 0:
-            pdf.close()
             return {"error": "Ни одно изображение не удалось сконвертировать", "warnings": warnings}
 
-        pdf.save(out_path, garbage=4, deflate=True)
+        output = Path(out_path)
+        temporary = output.with_name(f".{output.name}.{uuid.uuid4().hex}.tmp")
+        pdf.save(temporary, garbage=4, deflate=True)
+        os.replace(temporary, output)
+    except Exception as exc:
+        return {"error": f"Не удалось создать PDF: {exc}", "warnings": warnings}
     finally:
         pdf.close()
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
     return {
         "pdf": out_path,

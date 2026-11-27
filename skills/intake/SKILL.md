@@ -12,17 +12,24 @@ description: >
 
 # Intake — Приём материалов клиента
 
-Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он читает метаданные дела, запускает локальные скрипты, пишет план, обновляет `.vassal/index.yaml` и `.vassal/history.md`, архивирует план и чистит временные каталоги. Механическую классификацию и черновые подсказки по именам/типам main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md).
+Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **основной агент**: он читает метаданные дела, запускает локальные скрипты, пишет план, обновляет `.vassal/index.yaml` и `.vassal/history.md`, архивирует план и чистит временные каталоги. Механическую классификацию и черновые подсказки по именам/типам основной агент делегирует **document-classifier** по контракту 3.3A из [shared/agent-dispatch.md](${KIMI_SKILL_DIR}/../../shared/agent-dispatch.md).
 
-Main-Sonnet не вставляет в subagent prompt полные тексты исходников. Он передаёт только абсолютные пути и короткие OCR-фрагменты по правилам `shared/subagent-dispatch.md` и `shared/conventions.md`.
+Основной агент не вставляет в subagent prompt полные тексты исходников. Он передаёт только абсолютные пути и короткие OCR-фрагменты по правилам `shared/agent-dispatch.md` и `shared/conventions.md`.
+
+## Python и зависимости
+
+1. Выполни read-only проверку: `python3 "${KIMI_SKILL_DIR}/../../scripts/check_dependencies.py" --format json`.
+2. Если `ready=true`, используй значение поля `python` как переменную `PYTHON` для всех скриптов навыка.
+3. Если `ready=false`, покажи недостающие пакеты и попроси разрешения выполнить `bash "${KIMI_SKILL_DIR}/../../scripts/setup.sh"`. Не запускай установку без подтверждения. После установки повтори проверку.
+4. Отсутствие необязательных системных утилит не блокирует весь навык: сообщи, какие форматы или операции будут недоступны.
 
 ## Предусловия
 
-- Дело инициализировано: существует `.vassal/case.yaml`. Если нет — предложи запустить `/vassal-litigator-cc:init-case`.
+- Дело инициализировано: существует `.vassal/case.yaml`. Если нет — предложи запустить `/vassal-litigator:init-case`.
 - Существует папка `Входящие документы/` и в ней хотя бы один файл. Если папки нет или она пуста — сообщи Сюзерену и останови intake.
 - В корне дела существует `.vassal/index.yaml` (после `init-case` гарантированно есть).
-- Установлены зависимости (`tesseract`, `ocrmypdf`, `unzip`, `7z`, `tar`, `unrar`, Python-пакеты). Если `[PLUGIN_ROOT]/scripts/setup.sh` на этой машине ещё не запускался — запусти один раз.
-- Доступен `Task` с `model: "haiku"` для субагентного вызова по контракту 3.3. Если вызов недоступен — см. раздел «Блокер при недоступном Haiku-subagent».
+- Проверка Python и зависимостей пройдена по разделу ниже.
+- Для классификации используй `Agent(subagent_type="document-classifier")`; при недоступном делегировании выполни контракт 3.3A в основном агенте.
 
 ## Переменные сессии
 
@@ -36,21 +43,21 @@ Main-Sonnet не вставляет в subagent prompt полные тексты
 
 Создай пустые `.vassal/plans/` и `.vassal/work/`, если их нет.
 
-## Фаза 1 — Plan (main-Sonnet + Haiku-subagent)
+## Фаза 1 — Plan (основной агент + document-classifier)
 
 1. Прочитай `.vassal/case.yaml`, `.vassal/index.yaml` и список файлов в `Входящие документы/`. Не показывай Сюзерену сырые тексты документов на этом шаге.
 2. Подготовь рабочую область `{{work_dir}}`, выполнив скрипт:
    ```bash
-   python3 "$PLUGIN_ROOT/scripts/prepare_intake_workdir.py" "$INCOMING_DIR" --work-dir "$WORK_DIR"
+   "$PYTHON" "${KIMI_SKILL_DIR}/../../scripts/prepare_intake_workdir.py" "$INCOMING_DIR" --work-dir "$WORK_DIR"
    ```
-   Распарси JSON: поля `files[]` (каждый элемент: `source_path`, `extracted_text_preview`, `needs_image_to_pdf`, `archive_src`), `archives_unpacked`, `unsupported`. Если `unsupported[]` не пуст — сообщи Сюзерену о неподдерживаемых или проблемных архивах. Передай список `files[]` в Haiku-subagent для планирования.
-3. Для механической классификации собери prompt субагента по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md):
+   Распарси JSON: поля `files[]` (каждый элемент: `source_path`, `extracted_text_preview`, `needs_image_to_pdf`, `archive_src`), `archives_unpacked`, `unsupported`. Если `unsupported[]` не пуст — сообщи Сюзерену о неподдерживаемых или проблемных архивах. Передай список `files[]` в document-classifier для планирования.
+3. Для механической классификации собери prompt субагента по контракту 3.3A из [shared/agent-dispatch.md](${KIMI_SKILL_DIR}/../../shared/agent-dispatch.md):
    - `ROLE`: обработчик файлов в скилле `intake`;
    - `CONTEXT`: `case_root`, `work_dir`, список `files[]` из JSON скрипта (поля `source_path` и `extracted_text_preview`);
    - `TASK`: вернуть `new_name` и `doc_type`;
    - `OUTPUT`: чистый YAML-массив `file/new_name/doc_type`.
-4. Вызови `Task` с параметрами `subagent_type: "general-purpose"`, `model: "haiku"`, `description` длиной 3-5 слов. Если файлов больше 20 — бей на несколько вызовов, но формат OUTPUT держи одинаковым.
-5. Main-Sonnet принимает YAML от Haiku, затем сам:
+4. Вызови `Agent` с параметрами `subagent_type: "document-classifier"`, `description` длиной 3-5 слов. Если файлов больше 20 — бей на несколько вызовов, но формат OUTPUT держи одинаковым.
+5. Основной агент принимает YAML от document-classifier, затем сам:
    - определяет комплекты, приложения и сироты;
    - назначает `doc-ID` от `next_id_hint`;
    - определяет целевые пути по `shared/conventions.md`;
@@ -71,28 +78,28 @@ Main-Sonnet не вставляет в subagent prompt полные тексты
 ### Фаза 2b — Revise
 
 1. Возьми буквальный текст правок Сюзерена как `revise_feedback`.
-2. Пересобери план в тех же `{{plan_path}}` и `{{work_dir}}`: заново прогони классификацию через Haiku только для затронутых файлов или пакета целиком, если правки меняют структуру комплекта.
+2. Пересобери план в тех же `{{plan_path}}` и `{{work_dir}}`: заново прогони классификацию через document-classifier только для затронутых файлов или пакета целиком, если правки меняют структуру комплекта.
 3. Вернись к Фазе 2 и снова покажи весь обновлённый план.
 
-## Фаза 3 — Apply (main-Sonnet)
+## Фаза 3 — Apply (основной агент)
 
 Выполняется только после явного подтверждения Сюзерена.
 
 1. Прочитай утверждённый `{{plan_path}}` и исполни его детерминированно.
-2. Main-Sonnet сам выполняет файловые операции:
+2. Основной агент сам выполняет файловые операции:
    - копирует все исходники в `.vassal/raw/{{batch_name}}/`;
-   - конвертирует изображения в PDF;
+   - конвертирует изображения в PDF; при ошибке конверсии останавливает apply и не помещает растровый исходник в `Материалы от клиента/`;
    - раскладывает документы по `Материалы от клиента/` с сохранением границ комплектов;
    - создаёт md-зеркала в `.vassal/mirrors/`;
    - обновляет `.vassal/index.yaml`, `next_id`, bundle-поля и `.vassal/history.md`;
    - удаляет файлы из `Входящие документы/`, активный `{{plan_path}}` и `{{work_dir}}`.
 3. Архив-оригинал остаётся только в `.vassal/raw/` и не индексируется как отдельный документ. Индексируется только его содержимое.
 
-## Фаза 4 — Verify (main-Sonnet)
+## Фаза 4 — Verify (основной агент)
 
 1. Прочитай `.vassal/index.yaml` и убедись, что новые записи имеют обязательные поля из `shared/index-schema.yaml`.
 2. Для каждого нового документа вычисли `ocr_quality`/`ocr_quality_reason` через:
-   - `python3 "$PLUGIN_ROOT/scripts/classify_ocr_quality.py" --extraction-method <extraction_method> --confidence <confidence> --total-chars <total_chars> --pages <pages>` и подставь результат в поля записи. Если `total_chars` или `pages` неизвестны или отсутствуют, передавай значение `""` или `"null"` — скрипт обработает их как `None` и не упадёт.
+   - `"$PYTHON" "${KIMI_SKILL_DIR}/../../scripts/classify_ocr_quality.py" --extraction-method <extraction_method> --confidence <confidence> --total-chars <total_chars> --pages <pages>` и подставь результат в поля записи. Если `total_chars` или `pages` неизвестны или отсутствуют, передавай значение `""` или `"null"` — скрипт обработает их как `None` и не упадёт.
 3. Для этого этапа отдельный `reocr` ещё не запускался: если повторной попытки не было, фиксируй `ocr_reattempted: false`.
 4. Если `ocr_quality` получилось `low` или `empty`, не скрывай это в резюме: пометь запись для ручной проверки и покажи причину.
 5. Проверь, что:
@@ -106,13 +113,15 @@ Main-Sonnet не вставляет в subagent prompt полные тексты
 ## Имена, папки, идемпотентность
 
 - Формат новых имён, правила хронологической раскладки и политика тематических папок — единый источник: `shared/conventions.md`.
-- `doc-ID` всегда назначает main-Sonnet, исходя из `next_id` из `.vassal/index.yaml`.
+- `doc-ID` всегда назначает основной агент, исходя из `next_id` из `.vassal/index.yaml`.
 - Идемпотентность: если файл уже присутствует в индексе по `origin.name` + `origin.archive_src` + `batch`, план помечает его как `already_processed` и apply не создаёт дубликат записи.
 
-## Блокер при недоступном Haiku-subagent
+## Блокер
 
-Если `Task(model=haiku)` недоступен, завершился ошибкой или дважды подряд вернул непарсируемый OUTPUT:
+Если дважды получен невалидный OUTPUT или formatter вернул ошибку:
 
-- Сообщи Сюзерену: `Haiku-subagent недоступен, intake остановлен. Нужен рабочий Task(model=haiku) по контракту 3.3.`
-- Покажи конкретную ошибку или причину непарсируемости.
-- Не переходи к «ручной» замене классификации в main-Sonnet. Для этого скилла механическая маршрутизация имён и типов закреплена за Haiku-subagent.
+- покажи Сюзерену конкретную причину;
+- не создавай частичные итоговые файлы;
+- не ослабляй контракт и не пропускай валидацию.
+
+При недоступном делегировании выполни тот же контракт в основном агенте.
