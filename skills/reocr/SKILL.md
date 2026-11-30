@@ -9,14 +9,14 @@ description: >
 
 # ReOCR — Повторный OCR через Haiku vision
 
-Скилл оркестрирует **main-Sonnet**. Он выбирает документы, рендерит страницы в PNG через [scripts/render_pages.py](../../scripts/render_pages.py), вызывает **Haiku-subagent** по контракту 3.3B из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md), затем перезаписывает зеркало и запись в `.vassal/index.yaml`.
+Скилл оркестрирует **main**. Он выбирает документы, рендерит страницы в PNG через [scripts/render_pages.py](../../scripts/render_pages.py), вызывает **Haiku-subagent** по контракту 3.3B из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md), затем перезаписывает зеркало и запись в `.vassal/index.yaml`.
 
 ## Предусловия
 
 - Существует `.vassal/index.yaml`.
 - Доступен `[PLUGIN_ROOT]/scripts/render_pages.py`.
 - Для `docx` и `xlsx` в режиме `--force` установлен `libreoffice`; без него такие документы пропускаются с понятным сообщением.
-- Доступен `Task(model=haiku)` по контракту 3.3B.
+- Доступен агент `vassal-litigator:vassal-clerk` (fallback — `Task` с `model: "haiku"`) по контракту 3.3B.
 
 ## Разбор аргументов
 
@@ -66,9 +66,8 @@ description: >
    - `CONTEXT`: абсолютный путь к исходнику и список абсолютных путей к PNG.
    - `TASK`: извлечь текст максимально точно, таблицы отдать markdown-таблицами, рукописное помечать `[рукописно: ...]`, неразборчивое — `[неразборчиво]`.
    - `OUTPUT`: markdown по страницам + финальный YAML-блок с `pages_total`, `confidence_by_page`, `notable_issues`.
-4. Вызови `Task` с параметрами:
-   - `subagent_type: "general-purpose"`
-   - `model: "haiku"`
+4. Вызови субагента (`Task`) с параметрами:
+   - `subagent_type: "vassal-litigator:vassal-clerk"` (fallback — `"general-purpose"` с `model: "haiku"`, см. контракт 3.0)
    - `description`: 3-5 слов
 5. Прими markdown-тело и YAML-блок. Вычисли средний `confidence` как среднее `confidence_by_page`, округлённое до двух знаков.
 6. Оцени результат по правилам `shared/conventions.md`:
@@ -114,11 +113,11 @@ description: >
    - `doc-id`
    - `before` (`extraction_method`, `confidence`)
    - `after` (`extraction_method`, `confidence`, `ocr_quality`)
-3. Для пропущенных документов явно перечисли причину: неподдерживаемый формат, нет LibreOffice, нет PNG после рендера, ошибка `Task(model=haiku)`.
+3. Для пропущенных документов явно перечисли причину: неподдерживаемый формат, нет LibreOffice, нет PNG после рендера, ошибка агент `vassal-clerk`.
 
 ## Дисциплина
 
 - Не меняй документы, не попавшие в выборку.
 - Не усекать vision-текст при записи зеркала.
-- Не вставляй в prompt main-Sonnet содержимое исходников inline: передавай только абсолютные пути.
+- Не вставляй в prompt main содержимое исходников inline: передавай только абсолютные пути.
 - Временный каталог `TMP` удаляй после каждого документа при любом исходе.

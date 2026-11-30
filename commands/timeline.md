@@ -10,7 +10,7 @@ description: Построение юридической хронологии д
 2. Прочитай `skills/timeline/SKILL.md` и следуй ему по схеме `preview → confirm → apply → verify`.
 3. В preview-фазе собери read-only сводку по источникам, текущему `case.yaml.timeline` и будущему файлу хронологии.
 4. Покажи preview Сюзерену и дождись явного подтверждения и выбора политики `extend` или `rebuild`.
-5. После подтверждения выполни apply-фазу через `Task(model=opus)` по контракту 3.1c из `skills/timeline/SKILL.md`.
+5. После подтверждения выполни apply-фазу через агент `vassal-analyst` по контракту 3.1c из `skills/timeline/SKILL.md`.
 6. Перед записью результата проверь, что OUTPUT проходит все валидации из `skills/timeline/SKILL.md`, включая парсируемую секцию `## События` с таблицей `Дата | Источник | Событие`.
 7. Выполни verify-фазу из `skills/timeline/SKILL.md` и покажи Сюзерену резюме или блокер.
 

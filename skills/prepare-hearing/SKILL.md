@@ -2,7 +2,7 @@
 name: prepare-hearing
 description: >
   Подготовка к заседанию по multi-document ветке: Opus-subagent собирает red/blue-team
-  заметки и набор ходатайств, Sonnet-main парсит сегменты по контракту 3.1b,
+  заметки и набор ходатайств, main парсит сегменты по контракту 3.1b,
   каждый процессуальный документ собирается скриптом md_to_docx.py.
   Используй, когда юрист просит подготовиться к заседанию, собрать ходатайства,
   письменные пояснения или иные процессуальные документы к конкретной дате.
@@ -17,7 +17,7 @@ description: >
 - Существует `.vassal/case.yaml`.
 - Существует `.vassal/index.yaml`.
 - Есть хотя бы одно зеркало в `.vassal/mirrors/doc-*.md`.
-- Доступен `Task(model=opus)`.
+- Доступен агент `vassal-litigator:vassal-analyst` (fallback — `Task` с `model: "opus"`).
 - Доступен `python-docx` для `scripts/md_to_docx.py` (ставит `scripts/setup.sh`).
 
 ## Переменные сессии
@@ -30,7 +30,7 @@ description: >
 - `staging_dir` = временный каталог внутри `{{hearings_root}}`, созданный через `mktemp -d` или эквивалент, для полной сборки батча до публикации
 - `notes_path` = `{{hearing_dir}}/notes.md`
 
-## Фаза 1 — Preview (main-Sonnet)
+## Фаза 1 — Preview (main)
 
 1. Прочитай `.vassal/case.yaml` и `.vassal/index.yaml`.
 2. Найди доступные источники:
@@ -50,12 +50,12 @@ description: >
    - что повторный запуск на ту же дату допускается только с `--force`, а публикация идёт через временный каталог с атомарным переносом.
 6. Дождись подтверждения.
 
-## Фаза 2 — Apply (main-Sonnet + Opus-subagent)
+## Фаза 2 — Apply (main + Opus-subagent)
 
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1b:
    - `ROLE`: `Ты юрист-аналитик в скилле prepare-hearing.`
-   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+   - `effort` (параметр вызова, не текст промпта): `xhigh` по умолчанию или override из раздела «Effort» в [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
    - `CONTEXT`:
      - `case_root`
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
@@ -70,9 +70,9 @@ description: >
    - `OUTPUT`: единый markdown строго из двух типов блоков:
      - `## Заметки`
      - `## Ходатайство N: <тема>` + тело + финальная строка `READY_FOR_DOCX: processual`
-3. Вызови `Task` с параметрами:
-   - `subagent_type: "general-purpose"`
-   - `model: "opus"`
+3. Вызови субагента (`Task`) с параметрами:
+   - `subagent_type: "vassal-litigator:vassal-analyst"` (fallback — `"general-purpose"` с `model: "opus"`, см. контракт 3.0)
+   - `effort`: значение из шага выше
    - `description`: 3-5 слов
 4. Проверь OUTPUT через валидационный скрипт:
    - передай полный текст OUTPUT Opus-subagent в
@@ -109,7 +109,7 @@ description: >
    - без `--force`: переименуй `{{staging_dir}}` в `{{hearing_dir}}`;
    - с `--force`: сначала атомарно отведи старый `{{hearing_dir}}` в резервный sibling-каталог, затем атомарно переименуй `{{staging_dir}}` в `{{hearing_dir}}`, после успеха удали резервную копию.
 
-## Фаза 3 — Verify (main-Sonnet)
+## Фаза 3 — Verify (main)
 
 1. Проверь, что существует `{{notes_path}}`.
 2. Проверь, что в `{{hearing_dir}}` созданы `N` файлов `ходатайство-*.docx`, где `N` равно числу валидных сегментов.
@@ -134,7 +134,7 @@ description: >
 
 ## Блокер
 
-Если `Task(model=opus)` недоступен, дважды возвращает невалидный multi-document OUTPUT, или хотя бы один сегмент не проходит парсинг/форматирование:
+Если агент `vassal-analyst` недоступен, дважды возвращает невалидный multi-document OUTPUT, или хотя бы один сегмент не проходит парсинг/форматирование:
 
 - сообщи Сюзерену конкретную ошибку;
 - не запускай частичную генерацию по невалидным сегментам;

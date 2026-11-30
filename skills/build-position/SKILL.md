@@ -4,13 +4,13 @@ description: >
   Выработка правовой позиции по делу с итогом в markdown и .docx. Используй, когда юрист
   просит «выработать позицию», «подготовить аргументацию», «оценить риски»,
   «разработать стратегию» или «обновить позицию после новых документов».
-  Ветка Ф5b: Sonnet-main оркестрирует, Opus-subagent делает анализ по контракту 3.1a,
+  Ветка Ф5b: main оркестрирует, Opus-subagent делает анализ по контракту 3.1a,
   .docx собирается скриптом md_to_docx.py по контракту 3.2.
 ---
 
 # build-position — Выработка правовой позиции
 
-Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet собирает контекст и проверяет структуру, Opus-subagent формирует позицию, `.docx` собирается скриптом `scripts/md_to_docx.py`.
+Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main собирает контекст и проверяет структуру, Opus-subagent формирует позицию, `.docx` собирается скриптом `scripts/md_to_docx.py`.
 
 Итог Ф5b:
 - markdown-оригинал: `<case_root>/positions/position-vN.md`
@@ -21,7 +21,7 @@ description: >
 - Существует `.vassal/case.yaml`.
 - Существует `.vassal/index.yaml`.
 - Есть хотя бы одно зеркало в `.vassal/mirrors/doc-*.md`.
-- Доступен `Task(model=opus)`.
+- Доступен агент `vassal-litigator:vassal-analyst` (fallback — `Task` с `model: "opus"`).
 - Доступен `python-docx` для `scripts/md_to_docx.py` (ставит `scripts/setup.sh`).
 
 ## Переменные сессии
@@ -35,7 +35,7 @@ description: >
 - `md_path` = `{{positions_dir}}/position-v{{version}}.md`
 - `docx_path` = `{{positions_dir}}/position-v{{version}}.docx`
 
-## Фаза 1 — Preview (main-Sonnet)
+## Фаза 1 — Preview (main)
 
 1. Прочитай `.vassal/case.yaml` и `.vassal/index.yaml`.
 2. Найди источники для контекста:
@@ -51,13 +51,13 @@ description: >
    - что ветка идёт по 3.1a с `READY_FOR_DOCX: analytical`.
 5. Дождись подтверждения.
 
-## Фаза 2 — Apply (main-Sonnet + Opus-subagent)
+## Фаза 2 — Apply (main + Opus-subagent)
 
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Выполни `mkdir -p {{positions_dir}}` до любых записей и перед повторным вычислением версии.
 3. Собери prompt Opus-subagent по контрактам 3.0 и 3.1a:
    - `ROLE`: `Ты юрист-аналитик в скилле build-position.`
-   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+   - `effort` (параметр вызова, не текст промпта): `xhigh` по умолчанию или override из раздела «Effort» в [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
    - `CONTEXT`:
      - `case_root`
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
@@ -77,9 +77,9 @@ description: >
        - `## Риски`
        - `## Стратегия`
    - `OUTPUT`: единый markdown; последняя строка строго `READY_FOR_DOCX: analytical`.
-4. Вызови `Task` с параметрами:
-   - `subagent_type: "general-purpose"`
-   - `model: "opus"`
+4. Вызови субагента (`Task`) с параметрами:
+   - `subagent_type: "vassal-litigator:vassal-analyst"` (fallback — `"general-purpose"` с `model: "opus"`, см. контракт 3.0)
+   - `effort`: значение из шага выше
    - `description`: 3-5 слов
 5. Проверь OUTPUT через валидационный скрипт:
    - передай полный текст OUTPUT Opus-subagent в
@@ -102,7 +102,7 @@ description: >
 10. Запусти `python3 "$PLUGIN_ROOT/scripts/md_to_docx.py" --in <markdown | -> --out <out_dir>/<doc_name> --doc-type analytical --case-yaml <case_root>/.vassal/case.yaml --title "Правовая позиция по делу"`. Stdout — абсолютный путь к `.docx`; при ненулевом коде возврата покажи stderr и останови скилл (контракт 3.2).
 11. После успешной записи и `{{md_path}}`, и `{{docx_path}}` удали `{{lock_dir}}`. Если после резервирования произошёл сбой до успешного завершения, удали созданный этим запуском `{{lock_dir}}` перед возвратом блокера.
 
-## Фаза 3 — Verify (main-Sonnet)
+## Фаза 3 — Verify (main)
 
 1. Проверь, что существуют:
    - `{{md_path}}`
@@ -125,13 +125,13 @@ description: >
 - Не использовать sidecar-превью.
 - Не собирать `.docx` вручную в обход `scripts/md_to_docx.py`.
 - Не добавлять верхнеуровневые `## ` секции вне списка Ф5b.
-- Не вставлять тексты исходников inline в prompt main-Sonnet.
+- Не вставлять тексты исходников inline в prompt main.
 - Не считать номер версии окончательным на этапе preview: финальный `vN` резервируется только перед записью через атомарный `mkdir` lock-директории.
 
 ## Блокер
 
-Если `Task(model=opus)` недоступен, дважды возвращает невалидный markdown, или скрипт `md_to_docx.py` (контракт 3.2) не создаёт `.docx` даже после fallback:
+Если агент `vassal-analyst` недоступен, дважды возвращает невалидный markdown, или скрипт `md_to_docx.py` (контракт 3.2) не создаёт `.docx` даже после fallback:
 
 - покажи Сюзерену конкретную причину;
 - не записывай частичный `.docx`;
-- не подменяй аналитическую часть ручной генерацией main-Sonnet.
+- не подменяй аналитическую часть ручной генерацией main.

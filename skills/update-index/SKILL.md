@@ -12,13 +12,13 @@ description: >
 
 # Update-Index — Обновление и верификация индекса
 
-Скилл работает по контракту **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он сам читает `.vassal/index.yaml`, сканирует файловую систему, создаёт/удаляет md-зеркала, обновляет `.vassal/history.md` и архивирует лог прогона. При большом числе документов (ориентир: >30 затронутых записей) main-Sonnet может опционально делегировать **Haiku-subagent** только механические grep/YAML-сводки по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md), но все записи в файлы дела делает только main-Sonnet.
+Скилл работает по контракту **preview → confirm → apply → verify**. Оркестрацию ведёт **main**: он сам читает `.vassal/index.yaml`, сканирует файловую систему, создаёт/удаляет md-зеркала, обновляет `.vassal/history.md` и архивирует лог прогона. При большом числе документов (ориентир: >30 затронутых записей) main может опционально делегировать **Haiku-subagent** только механические grep/YAML-сводки по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md), но все записи в файлы дела делает только main.
 
 ## Предусловия
 
 - Существуют `.vassal/index.yaml` и `.vassal/case.yaml`.
 - Установлены зависимости для `extract_text.py`. Если `[PLUGIN_ROOT]/scripts/setup.sh` на этой машине ещё не запускался — запусти его один раз.
-- Для опционального массового помощника доступен `Task(model=haiku)`, но отсутствие Haiku-subagent не блокирует `update-index`: main-Sonnet может довести скилл до конца самостоятельно.
+- Для опционального массового помощника доступен агент `vassal-clerk`, но отсутствие Haiku-subagent не блокирует `update-index`: main может довести скилл до конца самостоятельно.
 
 ## Переменные сессии
 
@@ -27,7 +27,7 @@ description: >
 - `run_timestamp` = текущее локальное `ГГГГ-ММ-ДД-ЧЧмм`
 - `next_id_hint` = текущее `next_id` из `.vassal/index.yaml` (если поля нет — считай `1`)
 
-## Фаза 1 — Preview (main-Sonnet)
+## Фаза 1 — Preview (main)
 
 Вызови скрипт для получения состояния:
 ```bash
@@ -48,7 +48,7 @@ python3 "$PLUGIN_ROOT/scripts/scan_case_state.py" "$CASE_ROOT"
 2. Если решение неполное или двусмысленное, пересобери preview и запроси уточнение.
 3. Если Сюзерен отменил действие — остановись без изменений.
 
-## Фаза 3 — Apply (main-Sonnet)
+## Фаза 3 — Apply (main)
 
 Выполняй только явно подтверждённый diff-план. Любая неоднозначность = остановка без побочных изменений.
 
@@ -107,7 +107,7 @@ python3 "$PLUGIN_ROOT/scripts/scan_case_state.py" "$CASE_ROOT"
    ```
 3. Не создавай временные OCR-артефакты вне `mktemp`-каталога и не оставляй их после завершения шага.
 
-## Фаза 4 — Verify (main-Sonnet)
+## Фаза 4 — Verify (main)
 
 1. Снова прочитай `.vassal/index.yaml` и проверь, что все затронутые surviving-записи читаются и указывают на существующие `file`/`mirror`.
 2. Для всех затронутых документов выставь `ocr_quality`/`ocr_quality_reason` через единый скрипт:

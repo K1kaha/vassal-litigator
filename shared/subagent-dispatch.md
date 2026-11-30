@@ -1,27 +1,37 @@
 # Subagent-dispatch vassal-litigator
 
-Единый справочник контрактов субагентов для Claude-only оркестрации в `v0.6.0`. Main-Sonnet выбирает модель и ветку контракта по типу скилла, а затем детерминированно парсит OUTPUT субагента.
+Единый справочник контрактов субагентов (с `v0.8.0`). Main — основная модель чата, её выбирает пользователь; плагин не предполагает, что это Sonnet. Main выбирает агента и ветку контракта по типу скилла, а затем детерминированно парсит OUTPUT субагента.
+
+## Агенты плагина
+
+| Агент | Файл | Модель | effort по умолчанию | Где используется |
+|---|---|---|---|---|
+| `vassal-litigator:vassal-analyst` («Opus-subagent») | `agents/vassal-analyst.md` | `opus` | `high` | контракт 3.1: аналитические скиллы |
+| `vassal-litigator:vassal-clerk` («Haiku-subagent») | `agents/vassal-clerk.md` | `haiku` | `low` | контракт 3.3: классификация файлов, vision-OCR |
+
+Модель, effort и набор инструментов (только `Read`, `Grep`, `Glob`) заданы во frontmatter агента. Основные правила поведения уже лежат в системном промпте агента, поэтому промпт вызова содержит только ROLE / CONTEXT / TASK / OUTPUT.
 
 ## Контракт 3.0 — общая форма
 
-Промпт субагента состоит из 5 секций, строго в этом порядке:
+Промпт субагента состоит из 4 секций, строго в этом порядке:
 
 ```text
 1. ROLE      — "Ты <роль> в скилле <skill-name>".
-2. THINKING  — опционально: "think hard" | "think harder" | "ultrathink" (в начало TASK).
-3. CONTEXT   — абсолютные пути; main НЕ вставляет текст файлов.
-4. TASK      — что делать.
-5. OUTPUT    — строгая схема (markdown с якорями, YAML, путь).
+2. CONTEXT   — абсолютные пути; main НЕ вставляет текст файлов.
+3. TASK      — что делать.
+4. OUTPUT    — строгая схема (markdown с якорями, YAML, путь).
 ```
 
 Правила:
-- Субагент не меняет файлы дела в аналитических цепочках. Запись в `.vassal/*` делает main-Sonnet после приёма OUTPUT.
-- Исключение: Haiku-subagent может делать `rename`. `.docx` пишет main через `scripts/md_to_docx.py` (контракт 3.2). Право на tool указывается в ROLE.
-- Каждый Task-вызов: `subagent_type: "general-purpose"`, `model: <opus|sonnet|haiku>`, `description` 3-5 слов.
+- Субагент не меняет файлы дела в аналитических цепочках. Запись в `.vassal/*` делает main после приёма OUTPUT.
+- Субагенты файлы не пишут вообще (у агентов нет инструментов записи). Переименования выполняет main через `scripts/apply_intake_plan.py`, `.docx` — через `scripts/md_to_docx.py` (контракт 3.2).
+- Каждый вызов субагента: `subagent_type: "vassal-litigator:vassal-analyst"` или `"vassal-litigator:vassal-clerk"`, `description` 3-5 слов; для аналитика — параметр `effort` из раздела «Effort» ниже.
+- Слова «think hard», «think harder», «ultrathink» в промпт субагента **не** вставляются: в актуальном Claude Code они не управляют глубиной рассуждений. Глубину задаёт `effort`.
+- Fallback: если агент плагина недоступен (старая версия Claude Code, агент не найден), вызывай `subagent_type: "general-purpose"` с `model: "opus"` или `"haiku"` соответственно и добавляй в начало ROLE правила из файла агента.
 
 ## Контракт 3.1 — Opus-subagent (аналитический)
 
-Контракт 3.1 имеет три ветки по форме итогового артефакта. Main-Sonnet выбирает ветку по скиллу и парсит OUTPUT по детерминированной схеме.
+Контракт 3.1 имеет три ветки по форме итогового артефакта. Main выбирает ветку по скиллу и парсит OUTPUT по детерминированной схеме.
 
 | Ветка | Скиллы | `.docx` | Маркер `READY_FOR_DOCX` |
 |---|---|---|---|
@@ -33,7 +43,6 @@
 
 ````text
 ROLE: Ты юрист-аналитик в скилле <skill-name>.
-THINKING: <think hard | think harder | ultrathink>   # из таблицы или override
 CONTEXT:
   - case_root: /abs/path/дело
   - Читай для анализа:
@@ -49,15 +58,15 @@ OUTPUT:
   для каждого скилла; конкретный список фиксируется в шагах Ф5.
   Инварианты, общие для всех скиллов ветки 3.1a:
     1. Заголовки секций — только уровень `## ` (не `### `, не `#`).
-       Main-Sonnet режет парсингом по `^## `.
-    2. Первый `## ` заголовок рассматривается main-Sonnet как заголовок документа.
+       Main режет парсингом по `^## `.
+    2. Первый `## ` заголовок рассматривается main как заголовок документа.
        Этот первый заголовок может быть любым осмысленным из списка скилла.
     3. ПОСЛЕДНЯЯ строка файла: `READY_FOR_DOCX: <processual|analytical|letter>`.
        Ровно один такой маркер на весь OUTPUT.
   Порядок секций и полнота определяются per-skill в Ф5.
 ````
 
-Парсинг в main-Sonnet:
+Парсинг в main:
 - `title` = текст первого `## ` заголовка в OUTPUT (без префикса `## `); fallback при отсутствии `## ` вообще: `<skill-name> YYYY-MM-DD`.
 - `doc_type` = значение после `READY_FOR_DOCX:` (последняя строка).
 - `body` = весь markdown без финальной строки `READY_FOR_DOCX: ...`.
@@ -67,7 +76,6 @@ OUTPUT:
 
 ````text
 ROLE: Ты юрист-аналитик в скилле prepare-hearing.
-THINKING: <think harder | ultrathink>
 CONTEXT: (как в 3.1a)
 TASK:
   Подготовка к заседанию: red/blue-team анализ + список ходатайств на заседание.
@@ -89,7 +97,7 @@ OUTPUT:
   ... (N ходатайств)
 ````
 
-Парсинг в main-Sonnet:
+Парсинг в main:
 - Разрезать по регулярке `^## Ходатайство (\d+): (.+)$` (многострочно).
 - Всё до первого матча → `notes_body` (пишется как `notes.md`, без конвертации в `.docx`).
 - Каждый сегмент между матчами:
@@ -105,7 +113,6 @@ OUTPUT:
 
 ````text
 ROLE: Ты юрист-аналитик в скилле <skill-name>.
-THINKING: think hard   # из таблицы или override
 CONTEXT:
   - case_root: /abs/path/дело
   - Читай для анализа:
@@ -128,7 +135,7 @@ OUTPUT:
   контракт 3.2 не применяется.
 ````
 
-Парсинг в main-Sonnet:
+Парсинг в main:
 - Main принимает markdown как есть и записывает в заранее известный путь:
   - `timeline` → `<case_root>/YYYY-MM-DD Хронология дела.md`
   - `analyze-hearing` → `<case_root>/hearings/YYYY-MM-DD/analysis.md`
@@ -204,20 +211,21 @@ OUTPUT:
   ---
 ```
 
-## Thinking-override
+## Effort
 
-Main-Sonnet сканирует `user-message` и форвардит override в THINKING-секцию промпта Opus-субагента:
-
-```text
-если в user-message есть "ultrathink"                 → "ultrathink"
-иначе если "think harder" / "megathink"               → "think harder"
-иначе если "think hard" / "think deeply"              → "think hard"
-иначе                                                 → default из таблицы по скиллам
-```
+Глубина рассуждений аналитика задаётся параметром `effort` при вызове субагента (поддерживаются `low`, `medium`, `high`, `xhigh`, `max`; доступность уровней зависит от модели).
 
 Дефолты по скиллам:
-- `timeline`, `legal-review`, `analyze-hearing`, `draft-judgment`, `appeal`, `cassation` → `think hard`
-- `build-position`, `prepare-hearing` → `think harder`
-- файловые скиллы и `catalog` → без thinking
+- `timeline`, `legal-review`, `analyze-hearing`, `draft-judgment`, `appeal`, `cassation` → `high`
+- `build-position`, `prepare-hearing` → `xhigh`
+- файловые скиллы, `reocr`, `catalog` → `low` (задан в `vassal-clerk`)
 
-**Эмпирическая проверка Ф0 (2026-04-22):** Task(model=opus/sonnet/haiku) — доступен. Skill в Haiku-subagent — доступен. Дефолтная ветка контракта 3.2: прямая (Skill вызывается из субагента напрямую, без fallback через main).
+Override от пользователя — main сканирует сообщение пользователя:
+
+```text
+если есть "ultrathink" / "максимально глубоко" / "максимально тщательно" → max
+иначе если "think harder" / "очень тщательно" / "глубже"                  → xhigh
+иначе                                                                     → дефолт скилла
+```
+
+Если вызов с `effort` не поддерживается (старая версия Claude Code), вызывай без него: действует `effort` из frontmatter агента.

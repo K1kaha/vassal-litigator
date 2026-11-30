@@ -8,10 +8,13 @@
 
 - `scripts/md_to_docx.py` — детерминированная сборка `.docx` из markdown (python-docx): шапка суда и сторон из `case.yaml`, типы `processual` / `analytical` / `letter`, таблицы, списки, нумерация страниц, блок подписи представителя.
 - `tests/unit/test_md_to_docx.py`.
+- Агенты плагина `agents/vassal-analyst.md` (Opus, effort `high`) и `agents/vassal-clerk.md` (Haiku, effort `low`), оба только на чтение. Скиллы вызывают их как `vassal-litigator:vassal-analyst` / `vassal-litigator:vassal-clerk`; `general-purpose` с параметром `model` остался запасным вариантом.
 
 ### Changed
 
 - `legal-review`, `build-position`, `prepare-hearing`, `draft-judgment`, `appeal`, `cassation` вызывают `scripts/md_to_docx.py` с явным заголовком документа.
+- Секция THINKING («think hard» / «think harder» / «ultrathink») убрана из промптов субагентов: в актуальном Claude Code эти слова не управляют глубиной рассуждений. Вместо неё — параметр `effort` (дефолты по скиллам и override от пользователя — в `shared/subagent-dispatch.md`).
+- Убрано допущение, что основная модель чата — Sonnet: «main-Sonnet» → «main» во всех скиллах и документации.
 
 ### Fixed
 

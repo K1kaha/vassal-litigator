@@ -9,7 +9,7 @@ description: >
 
 # add-evidence — Приём дополнительных доказательств
 
-Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**. Механическую классификацию, черновые подсказки по имени и типу документа main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet сам принимает решения о встраивании в существующую хронологию, обновляет индекс и пишет итоговые файлы.
+Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main**. Механическую классификацию, черновые подсказки по имени и типу документа main делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main сам принимает решения о встраивании в существующую хронологию, обновляет индекс и пишет итоговые файлы.
 
 ## Предусловия
 
@@ -17,7 +17,7 @@ description: >
 - Intake уже выполнен: в `.vassal/index.yaml` есть хотя бы одна запись. Если индекс пуст — предложи сначала `/vassal-litigator:intake`.
 - Папка `Входящие документы/` существует и в ней хотя бы один новый файл.
 - Зависимости установлены (`setup.sh` запущен хотя бы один раз).
-- Доступен `Task` с `model: "haiku"` для субагентного вызова по контракту 3.3.
+- Доступен агент `vassal-litigator:vassal-clerk` (fallback — `Task` с `model: "haiku"`) для субагентного вызова по контракту 3.3.
 
 ## Переменные сессии
 
@@ -29,7 +29,7 @@ description: >
 
 Создай пустые `.vassal/plans/` и `.vassal/work/`, если их нет.
 
-## Фаза 1 — Plan (main-Sonnet + Haiku-subagent)
+## Фаза 1 — Plan (main + Haiku-subagent)
 
 1. Прочитай `.vassal/case.yaml`, `.vassal/index.yaml` и список файлов в `Входящие документы/`.
 2. Подготовь `{{work_dir}}`, выполнив скрипт:
@@ -40,8 +40,8 @@ description: >
 3. Для каждого файла или малого батча вызови Haiku-subagent по контракту 3.3A:
    - передай список `files[]` из JSON скрипта (поля `source_path` и `extracted_text_preview`);
    - запроси чистый YAML `file/new_name/doc_type`;
-   - `Task`: `subagent_type: "general-purpose"`, `model: "haiku"`, `description` 3-5 слов.
-4. Main-Sonnet принимает OUTPUT от Haiku и сам решает:
+   - `Task`: `subagent_type: "vassal-litigator:vassal-clerk"` (fallback — `"general-purpose"` с `model: "haiku"`), `description` 3-5 слов.
+4. Main принимает OUTPUT от Haiku и сам решает:
    - создаётся новый комплект или документ встраивается в существующий;
    - нужен ли `bundle_id`, `role_in_bundle`, `parent_id`, `attachment_order`;
    - не является ли файл `already_processed`.
@@ -67,10 +67,10 @@ description: >
 2. Пересобери план в тех же `{{plan_path}}` и `{{work_dir}}`.
 3. Вернись к Фазе 2.
 
-## Фаза 3 — Apply (main-Sonnet)
+## Фаза 3 — Apply (main)
 
 1. После подтверждения прочитай утверждённый `{{plan_path}}` и примени его без творческих отклонений.
-2. Main-Sonnet сам:
+2. Main сам:
    - копирует исходники в `.vassal/raw/{{batch_name}}/`;
    - конвертирует изображения в PDF;
    - создаёт md-зеркала;
@@ -79,7 +79,7 @@ description: >
    - очищает `Входящие документы/`, активный `{{plan_path}}` и `{{work_dir}}`.
 3. Уже обработанные файлы не получают новый `doc-ID` и не добавляются в индекс повторно.
 
-## Фаза 4 — Verify (main-Sonnet)
+## Фаза 4 — Verify (main)
 
 1. Прочитай `.vassal/index.yaml` и найди только новые записи с `origin.batch: evidence-*`.
 2. Убедись, что у новых записей:
@@ -98,8 +98,8 @@ description: >
 
 ## Блокер при недоступном Haiku-subagent
 
-Если `Task(model=haiku)` недоступен или возвращает непарсируемый OUTPUT даже после повторного вызова:
+Если агент `vassal-clerk` недоступен или возвращает непарсируемый OUTPUT даже после повторного вызова:
 
-- Сообщи Сюзерену: `Haiku-subagent недоступен, add-evidence остановлен. Нужен рабочий Task(model=haiku) по контракту 3.3.`
+- Сообщи Сюзерену: `Haiku-subagent недоступен, add-evidence остановлен. Нужен рабочий агент vassal-clerk по контракту 3.3.`
 - Покажи конкретную ошибку.
-- Не подменяй subagent ручной классификацией в main-Sonnet.
+- Не подменяй subagent ручной классификацией в main.

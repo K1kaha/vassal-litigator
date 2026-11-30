@@ -11,7 +11,7 @@ description: >
 
 # analyze-hearing — Анализ транскрипции заседания
 
-Скилл оркестрируется **main-Sonnet**. Нормализацию входа, сохранение файлов и обновление метаданных делает main-Sonnet; глубокий юридический анализ делает **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
+Скилл оркестрируется **main**. Нормализацию входа, сохранение файлов и обновление метаданных делает main; глубокий юридический анализ делает **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
 
 Ключевой принцип: транскрипция сохраняется как отдельный артефакт заседания и анализируется как самостоятельный источник. В этой ветке нет `.docx` (контракт 3.2 не применяется) и нет отдельного «клиентского brief».
 
@@ -19,7 +19,7 @@ description: >
 
 - Существует `.vassal/case.yaml`.
 - Доступна текстовая транскрипция: файл, текст из чата или документ во `Входящие документы/`.
-- Доступен `Task(model=opus)` по контракту 3.1c.
+- Доступен агент `vassal-litigator:vassal-analyst` (fallback — `Task` с `model: "opus"`) по контракту 3.1c.
 
 ## Переменные сессии
 
@@ -30,7 +30,7 @@ description: >
 - `transcript_path` = `{{hearing_dir}}/transcript.md`
 - `analysis_path` = `{{hearing_dir}}/analysis.md`
 
-## Фаза 1 — Сбор и нормализация (main-Sonnet)
+## Фаза 1 — Сбор и нормализация (main)
 
 1. Определи источник транскрипции:
    - путь к файлу в аргументах;
@@ -43,7 +43,7 @@ description: >
    - если это markdown-файл — сохрани как есть.
 4. Если вместе с транскрипцией передан официальный протокол или иные материалы по заседанию, сохрани их рядом в `{{hearing_dir}}/`.
 
-## Фаза 2 — Preview (main-Sonnet)
+## Фаза 2 — Preview (main)
 
 1. Быстро оцени материал без глубокого анализа:
    - определилась ли дата заседания;
@@ -59,11 +59,11 @@ description: >
      - упомянутые приобщения/процессуальные решения.
 3. Дождись подтверждения. Если пользователь просит только быстрый устный разбор без записи файлов, не применяй этот скилл: это вне контракта Ф4.
 
-## Фаза 3 — Apply (main-Sonnet + Opus-subagent)
+## Фаза 3 — Apply (main + Opus-subagent)
 
 1. Подготовь prompt Opus-subagent строго по контрактам 3.0 и 3.1c:
    - `ROLE`: `Ты юрист-аналитик в скилле analyze-hearing.`
-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+   - `effort` (параметр вызова, не текст промпта): `high` по умолчанию или override из раздела «Effort» в [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
    - `CONTEXT`:
      - `case_root`;
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`, `.vassal/mirrors/doc-*.md`;
@@ -77,9 +77,9 @@ description: >
    - `## Реакции суда`
    - `## Выводы`
    - `## Следующие шаги`
-3. Вызови `Task` с параметрами:
-   - `subagent_type: "general-purpose"`
-   - `model: "opus"`
+3. Вызови субагента (`Task`) с параметрами:
+   - `subagent_type: "vassal-litigator:vassal-analyst"` (fallback — `"general-purpose"` с `model: "opus"`, см. контракт 3.0)
+   - `effort`: значение из шага выше
    - `description`: 3-5 слов
 4. Проверь OUTPUT через валидационный скрипт:
    - передай полный текст OUTPUT Opus-subagent в
@@ -94,7 +94,7 @@ description: >
    - статус дела или иные подтверждённые процессуальные изменения.
 8. Добавь запись в `.vassal/history.md` о разборе заседания.
 
-## Фаза 4 — Verify (main-Sonnet)
+## Фаза 4 — Verify (main)
 
 1. Проверь, что существуют:
    - `{{transcript_path}}`;
@@ -115,13 +115,13 @@ description: >
 
 - Не создавать `.docx`, не запускать `scripts/md_to_docx.py` (контракт 3.2 не применяется).
 - Не плодить отдельные `internal.md`, `client-brief.md`, `judge-profile.md`, `opponent-analysis.md`: в Ф4 итоговый аналитический артефакт ровно один — `hearings/YYYY-MM-DD/analysis.md`.
-- Не вставлять тексты транскрипции и зеркал inline в prompt main-Sonnet; передавай только абсолютные пути.
+- Не вставлять тексты транскрипции и зеркал inline в prompt main; передавай только абсолютные пути.
 - Не обновлять `.vassal/case.yaml` без подтверждения Сюзерена на спорных данных.
 
 ## Блокер при недоступном Opus-subagent
 
-Если `Task(model=opus)` недоступен, завершился ошибкой или дважды вернул пустой/невалидный markdown:
+Если агент `vassal-analyst` недоступен, завершился ошибкой или дважды вернул пустой/невалидный markdown:
 
-- сообщи Сюзерену: `Opus-subagent недоступен, analyze-hearing остановлен. Нужен рабочий Task(model=opus) по контракту 3.1c.`
+- сообщи Сюзерену: `Opus-subagent недоступен, analyze-hearing остановлен. Нужен рабочий агент vassal-analyst по контракту 3.1c.`
 - покажи конкретную ошибку;
-- не переключайся на `.docx`-ветку и не замещай Opus аналитикой main-Sonnet.
+- не переключайся на `.docx`-ветку и не замещай Opus аналитикой main.

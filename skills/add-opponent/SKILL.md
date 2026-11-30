@@ -9,14 +9,14 @@ description: >
 
 # add-opponent — Приём документов оппонента
 
-Скилл работает по контракту **plan → review → (revise) → apply → verify → (анализ Opus)**. Файловую часть оркестрирует **main-Sonnet**. Механическая классификация новых файлов и черновые подсказки по именам/типам делегируются **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). После apply аналитика по доводам оппонента по-прежнему может идти отдельным Opus-проходом.
+Скилл работает по контракту **plan → review → (revise) → apply → verify → (анализ Opus)**. Файловую часть оркестрирует **main**. Механическая классификация новых файлов и черновые подсказки по именам/типам делегируются **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). После apply аналитика по доводам оппонента по-прежнему может идти отдельным Opus-проходом.
 
 ## Предусловия
 
 - Дело инициализировано: `.vassal/case.yaml` существует, в нём определены стороны.
 - Папка `Входящие документы/` существует и в ней хотя бы один файл.
 - Зависимости установлены (`setup.sh`).
-- Доступен `Task` с `model: "haiku"` для файловой маршрутизации по контракту 3.3.
+- Доступен агент `vassal-litigator:vassal-clerk` (fallback — `Task` с `model: "haiku"`) для файловой маршрутизации по контракту 3.3.
 
 ## Переменные сессии
 
@@ -29,7 +29,7 @@ description: >
 
 Создай пустые `.vassal/plans/` и `.vassal/work/`, если их нет.
 
-## Фаза 1 — Plan (main-Sonnet + Haiku-subagent)
+## Фаза 1 — Plan (main + Haiku-subagent)
 
 1. Прочитай `.vassal/case.yaml`, `.vassal/index.yaml` и список файлов в `Входящие документы/`.
 2. Подготовь `{{work_dir}}`, выполнив скрипт:
@@ -40,8 +40,8 @@ description: >
 3. Вызови Haiku-subagent по контракту 3.3A:
    - передай `case_root`, `work_dir`, `opponent_hint`, список `files[]` из JSON скрипта (поля `source_path` и `extracted_text_preview`);
    - запроси YAML `file/new_name/doc_type`;
-   - `Task`: `subagent_type: "general-purpose"`, `model: "haiku"`, `description` 3-5 слов.
-4. Main-Sonnet по результату Haiku сам:
+   - `Task`: `subagent_type: "vassal-litigator:vassal-clerk"` (fallback — `"general-purpose"` с `model: "haiku"`), `description` 3-5 слов.
+4. Main по результату Haiku сам:
    - определяет сторону-оппонента;
    - выбирает головной документ и приложения;
    - строит имя процессуальной папки;
@@ -63,10 +63,10 @@ description: >
 2. Пересобери план в тех же `{{plan_path}}` и `{{work_dir}}`.
 3. Вернись к Фазе 2.
 
-## Фаза 3 — Apply (main-Sonnet)
+## Фаза 3 — Apply (main)
 
 1. После подтверждения прочитай утверждённый `{{plan_path}}` и исполни его.
-2. Main-Sonnet сам:
+2. Main сам:
    - копирует исходники в `.vassal/raw/{{batch_name}}/`;
    - конвертирует изображения в PDF;
    - создаёт md-зеркала;
@@ -74,7 +74,7 @@ description: >
    - обновляет `.vassal/index.yaml` и `.vassal/history.md`;
    - очищает `Входящие документы/`, активный `{{plan_path}}` и `{{work_dir}}`.
 
-## Фаза 4 — Verify (main-Sonnet)
+## Фаза 4 — Verify (main)
 
 1. Прочитай `.vassal/index.yaml` и найди новые записи с `origin.batch: opponent-*`.
 2. Проверь, что у новых записей:
@@ -101,8 +101,8 @@ description: >
 
 ## Блокер при недоступном Haiku-subagent
 
-Если `Task(model=haiku)` недоступен или не удаётся получить валидный YAML даже после повторного вызова:
+Если агент `vassal-clerk` недоступен или не удаётся получить валидный YAML даже после повторного вызова:
 
-- Сообщи Сюзерену: `Haiku-subagent недоступен, add-opponent остановлен. Нужен рабочий Task(model=haiku) по контракту 3.3.`
+- Сообщи Сюзерену: `Haiku-subagent недоступен, add-opponent остановлен. Нужен рабочий агент vassal-clerk по контракту 3.3.`
 - Покажи конкретную ошибку.
-- Не переходи к ручной классификации в main-Sonnet.
+- Не переходи к ручной классификации в main.

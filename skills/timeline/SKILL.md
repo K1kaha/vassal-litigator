@@ -3,23 +3,23 @@ name: timeline
 description: >
   Построение юридической хронологии дела. Используй, когда юрист говорит «построй хронологию»,
   «сделай таймлайн», «собери хронологию дела», «покажи историю событий по делу»,
-  «когда что произошло», «нужна лента событий». Скилл оркестрируется main-Sonnet:
+  «когда что произошло», «нужна лента событий». Скилл оркестрируется main:
   анализ выполняет Opus-subagent по контракту 3.1c, итогом становится markdown-файл
   в корне дела с обязательным Mermaid Gantt-блоком и обновлённый `case.yaml.timeline`.
 ---
 
 # Timeline — Хронология дела
 
-Скилл работает по схеме **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**, а аналитическую сборку хронологии выполняет **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Sidecar-визуализации и `.docx` в этой ветке не используются.
+Скилл работает по схеме **preview → confirm → apply → verify**. Оркестрацию ведёт **main**, а аналитическую сборку хронологии выполняет **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Sidecar-визуализации и `.docx` в этой ветке не используются.
 
-Main-Sonnet не вставляет в prompt полные тексты документов inline. В субагентный вызов передаются только абсолютные пути к `case.yaml`, `index.yaml`, зеркалам и, при наличии, только к `hearings/*/analysis.md`.
+Main не вставляет в prompt полные тексты документов inline. В субагентный вызов передаются только абсолютные пути к `case.yaml`, `index.yaml`, зеркалам и, при наличии, только к `hearings/*/analysis.md`.
 
 ## Предусловия
 
 - Существует `.vassal/case.yaml`.
 - Существует `.vassal/index.yaml`.
 - В индексе есть хотя бы два документа с датами. Если датированных документов меньше, сообщи Сюзерену, что сначала нужно наполнить дело через `intake` / `add-evidence` / `add-opponent`.
-- Доступен `Task(model=opus)` по контракту 3.1c.
+- Доступен агент `vassal-litigator:vassal-analyst` (fallback — `Task` с `model: "opus"`) по контракту 3.1c.
 
 ## Переменные сессии
 
@@ -29,7 +29,7 @@ Main-Sonnet не вставляет в prompt полные тексты доку
 - `out_path` = `<case_root>/<today> Хронология дела.md`
 - `policy` = `extend` или `rebuild`
 
-## Фаза 1 — Preview (main-Sonnet, read-only)
+## Фаза 1 — Preview (main, read-only)
 
 1. Прочитай `.vassal/case.yaml`:
    - стороны и предмет спора;
@@ -63,11 +63,11 @@ Main-Sonnet не вставляет в prompt полные тексты доку
 2. Если политика не указана, переспроси.
 3. Если операция отменена — остановись без изменений.
 
-## Фаза 3 — Apply (main-Sonnet + Opus-subagent)
+## Фаза 3 — Apply (main + Opus-subagent)
 
 1. Собери prompt Opus-subagent строго по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md):
    - `ROLE`: `Ты юрист-аналитик в скилле timeline.`
-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+   - `effort` (параметр вызова, не текст промпта): `high` по умолчанию или override из раздела «Effort» в [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
    - `CONTEXT`: абсолютные пути к `case_root`, `.vassal/case.yaml`, `.vassal/index.yaml`, `.vassal/mirrors/doc-*.md` и доступным `hearings/*/analysis.md`; никакие другие файлы из `hearings/**` в этот контекст не включай.
    - `TASK`: собрать юридическую хронологию без галлюцинаций, опираясь только на указанные файлы; сохранить ручные события `source: user`; обязательно выдать:
      - секцию `## События` с markdown-таблицей, где колонки строго `Дата | Источник | Событие`;
@@ -75,9 +75,9 @@ Main-Sonnet не вставляет в prompt полные тексты доку
      - при `extend` не дублировать уже существующие события;
      - при `rebuild` пересобрать машинные события, но не терять события `source: user`.
    - `OUTPUT`: единый markdown без строки `READY_FOR_DOCX`.
-2. Вызови `Task` с параметрами:
-   - `subagent_type: "general-purpose"`
-   - `model: "opus"`
+2. Вызови субагента (`Task`) с параметрами:
+   - `subagent_type: "vassal-litigator:vassal-analyst"` (fallback — `"general-purpose"` с `model: "opus"`, см. контракт 3.0)
+   - `effort`: значение из шага выше
    - `description`: 3-5 слов
 3. Проверь OUTPUT через валидационный скрипт:
    - передай полный текст OUTPUT Opus-subagent в
@@ -93,7 +93,7 @@ Main-Sonnet не вставляет в prompt полные тексты доку
    - при `rebuild` замени машинные записи на свежесобранные, но все записи с `source: user` оставь без изменений.
 8. Добавь запись в `.vassal/history.md` о перестроении хронологии.
 
-## Фаза 4 — Verify (main-Sonnet)
+## Фаза 4 — Verify (main)
 
 1. Прочитай `{{out_path}}` и проверь:
    - файл существует;
@@ -115,13 +115,13 @@ Main-Sonnet не вставляет в prompt полные тексты доку
 - Не создавать `.docx` (контракт 3.2 не применяется).
 - Не предлагать растровые превью или любые sidecar-изображения.
 - Не писать лог-файлы в `.vassal/`: в этой ветке лога нет.
-- Не подменять анализ main-Sonnet'ом: юридическую сборку событий делает только `Task(model=opus)`.
+- Не подменять анализ main'ом: юридическую сборку событий делает только агент `vassal-analyst`.
 - Не использовать файлы из `hearings/`, кроме `hearings/*/analysis.md`; транскрипты и протоколы из каталога заседаний в timeline не подмешиваются.
 
 ## Блокер при недоступном Opus-subagent
 
-Если `Task(model=opus)` недоступен, завершился ошибкой или дважды подряд вернул OUTPUT без Mermaid Gantt-блока либо без парсируемой таблицы `## События`:
+Если агент `vassal-analyst` недоступен, завершился ошибкой или дважды подряд вернул OUTPUT без Mermaid Gantt-блока либо без парсируемой таблицы `## События`:
 
-- сообщи Сюзерену: `Opus-subagent недоступен, timeline остановлен. Нужен рабочий Task(model=opus) по контракту 3.1c.`
+- сообщи Сюзерену: `Opus-subagent недоступен, timeline остановлен. Нужен рабочий агент vassal-analyst по контракту 3.1c.`
 - покажи конкретную ошибку или причину невалидного OUTPUT;
-- не переключайся на ручную генерацию хронологии в main-Sonnet.
+- не переключайся на ручную генерацию хронологии в main.
