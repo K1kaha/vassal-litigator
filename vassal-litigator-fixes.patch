@@ -1,0 +1,978 @@
+From db939c9f81a4d49bfc330e6be42265c51edf036d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 10:29:06 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?fix:=20=D0=BE=D1=82=D0=BD=D0=BE=D1=81=D0=B8?=
+ =?UTF-8?q?=D1=82=D0=B5=D0=BB=D1=8C=D0=BD=D1=8B=D0=B5=20=D0=BF=D1=83=D1=82?=
+ =?UTF-8?q?=D0=B8=20=D0=BA=20shared/,=20=D0=BF=D1=80=D0=B5=D1=84=D0=B8?=
+ =?UTF-8?q?=D0=BA=D1=81=20=D0=BA=D0=BE=D0=BC=D0=B0=D0=BD=D0=B4=20/vassal-l?=
+ =?UTF-8?q?itigator:,=20=D1=81=D1=81=D1=8B=D0=BB=D0=BA=D0=B8=20=D0=BD?=
+ =?UTF-8?q?=D0=B0=20=D1=80=D0=B5=D0=BF=D0=BE=D0=B7=D0=B8=D1=82=D0=BE=D1=80?=
+ =?UTF-8?q?=D0=B8=D0=B9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Ссылки в skills/*/SKILL.md вели на /Users/strigov/... и не открывались
+  на других машинах; заменены на относительные ../../shared/..., ../../scripts/...
+- Подсказки команд использовали префикс /vassal-litigator-cc:, хотя плагин
+  называется vassal-litigator.
+- plugin.json: homepage/repository указывают на K1kaha/vassal-litigator.
+- README: ссылка на приложение Claude вместо claude.ai/code.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JpoA6rBrsAt5P8cDkh4rCj
+---
+ .claude-plugin/plugin.json            | 4 ++--
+ README.md                             | 2 +-
+ commands/add-evidence.md              | 2 +-
+ commands/add-opponent.md              | 2 +-
+ commands/build-position.md            | 2 +-
+ commands/catalog.md                   | 2 +-
+ commands/intake.md                    | 2 +-
+ commands/legal-review.md              | 2 +-
+ commands/reocr.md                     | 2 +-
+ commands/timeline.md                  | 2 +-
+ commands/update-index.md              | 2 +-
+ scripts/setup.sh                      | 2 +-
+ skills/add-evidence/SKILL.md          | 6 +++---
+ skills/add-opponent/SKILL.md          | 2 +-
+ skills/analyze-hearing/SKILL.md       | 4 ++--
+ skills/appeal/SKILL.md                | 4 ++--
+ skills/build-position/SKILL.md        | 6 +++---
+ skills/cassation/SKILL.md             | 4 ++--
+ skills/catalog/SKILL.md               | 2 +-
+ skills/draft-judgment/SKILL.md        | 4 ++--
+ skills/intake/SKILL.md                | 6 +++---
+ skills/legal-review/SKILL.md          | 6 +++---
+ skills/prepare-hearing/SKILL.md       | 4 ++--
+ skills/reocr/SKILL.md                 | 8 ++++----
+ skills/timeline/SKILL.md              | 6 +++---
+ skills/update-index/SKILL.md          | 6 +++---
+ tests/README.md                       | 4 ++--
+ tests/smoke/test-add-evidence.sh      | 6 +++---
+ tests/smoke/test-add-opponent.sh      | 6 +++---
+ tests/smoke/test-analytical-review.sh | 4 ++--
+ tests/smoke/test-catalog.sh           | 2 +-
+ tests/smoke/test-draft-judgment.sh    | 4 ++--
+ tests/smoke/test-intake.sh            | 4 ++--
+ tests/smoke/test-prepare-hearing.sh   | 4 ++--
+ tests/smoke/test-reocr.sh             | 8 ++++----
+ tests/smoke/test-timeline.sh          | 4 ++--
+ tests/smoke/test-update-index.sh      | 6 +++---
+ 37 files changed, 73 insertions(+), 73 deletions(-)
+
+diff --git a/.claude-plugin/plugin.json b/.claude-plugin/plugin.json
+index 49b4144..7a6a4c6 100644
+--- a/.claude-plugin/plugin.json
++++ b/.claude-plugin/plugin.json
+@@ -5,8 +5,8 @@
+   "author": {
+     "name": "Ian Strigov"
+   },
+-  "homepage": "https://github.com/strigov/vassal-litigator-cc",
+-  "repository": "https://github.com/strigov/vassal-litigator-cc",
++  "homepage": "https://github.com/K1kaha/vassal-litigator",
++  "repository": "https://github.com/K1kaha/vassal-litigator",
+   "license": "GPL-3.0",
+   "keywords": [
+     "legal",
+diff --git a/README.md b/README.md
+index c7f23c4..eb3fff9 100644
+--- a/README.md
++++ b/README.md
+@@ -33,7 +33,7 @@
+ 
+ Понадобятся:
+ 
+-- [Claude Cowork](https://claude.ai/code);
++- приложение [Claude](https://claude.ai/download) для компьютера с поддержкой плагинов;
+ - пользовательский скилл `arbitrum-docx` для оформления документов `.docx`.
+ 
+ Скачайте архив последней версии на странице [Releases](../../releases), затем добавьте **весь архив** через интерфейс управления плагинами в Claude Cowork.
+diff --git a/commands/add-evidence.md b/commands/add-evidence.md
+index af8dd6e..f818000 100644
+--- a/commands/add-evidence.md
++++ b/commands/add-evidence.md
+@@ -6,7 +6,7 @@ description: Прием дополнительных доказательств
+ 
+ Когда пользователь запускает эту команду:
+ 
+-1. Убедись что `.vassal/case.yaml` существует. Если нет — предложи `/vassal-litigator-cc:init-case` и остановись.
++1. Убедись что `.vassal/case.yaml` существует. Если нет — предложи `/vassal-litigator:init-case` и остановись.
+ 2. Убедись что `scripts/setup.sh` уже был выполнен и OCR-зависимости доступны. Если нет — предложи выполнить `bash [PLUGIN_ROOT]/scripts/setup.sh` до продолжения и остановись.
+ 3. Прочитай `skills/add-evidence/SKILL.md`. Следуй Фазе 1 (Preview, read-only): список файлов из `Входящие документы/`, план переименований.
+ 4. Покажи preview Сюзерену. Жди подтверждения.
+diff --git a/commands/add-opponent.md b/commands/add-opponent.md
+index 58d1c26..2f5167b 100644
+--- a/commands/add-opponent.md
++++ b/commands/add-opponent.md
+@@ -6,7 +6,7 @@ description: Прием документов от оппонента + эксп
+ 
+ Когда пользователь запускает эту команду:
+ 
+-1. Убедись что `.vassal/case.yaml` существует. Если нет — предложи `/vassal-litigator-cc:init-case` и остановись.
++1. Убедись что `.vassal/case.yaml` существует. Если нет — предложи `/vassal-litigator:init-case` и остановись.
+ 2. Убедись что `scripts/setup.sh` уже был выполнен и OCR-зависимости доступны. Если нет — предложи выполнить `bash [PLUGIN_ROOT]/scripts/setup.sh` до продолжения и остановись.
+ 3. Прочитай `skills/add-opponent/SKILL.md`. Следуй Фазе 1 (Preview, read-only): список файлов, оппонент из case.yaml, название процессуальной папки, план бандла.
+ 4. Покажи preview Сюзерену. Жди подтверждения.
+diff --git a/commands/build-position.md b/commands/build-position.md
+index b73248d..78dc73b 100644
+--- a/commands/build-position.md
++++ b/commands/build-position.md
+@@ -10,5 +10,5 @@ description: Выработка правовой позиции — аргуме
+ 2. Если `$ARGUMENTS` содержит указания (за кого работаем, на чём акцент, какие требования) — используй как вводную Сюзерена.
+ 3. Если аргументов нет — определи роль из `case.yaml` (`our_client.party_id`) и построй позицию для нашего клиента.
+ 4. Убедись, что `.vassal/case.yaml` и `.vassal/index.yaml` существуют.
+-5. Проверь, есть ли `.vassal/analysis/`. Если нет — предупреди, что рекомендуется сначала запустить `/vassal-litigator-cc:legal-review`.
++5. Проверь, есть ли `.vassal/analysis/`. Если нет — предупреди, что рекомендуется сначала запустить `/vassal-litigator:legal-review`.
+ 6. Выполни pipeline из SKILL.md: загрузка контекста → анализ (Opus) → preview → apply.
+diff --git a/commands/catalog.md b/commands/catalog.md
+index 5621da0..c667368 100644
+--- a/commands/catalog.md
++++ b/commands/catalog.md
+@@ -6,7 +6,7 @@ description: Каталогизация документов дела — таб
+ 
+ Когда пользователь запускает эту команду:
+ 
+-1. Убедись что `.vassal/index.yaml` существует. Если нет — предложи `/vassal-litigator-cc:init-case` и остановись.
++1. Убедись что `.vassal/index.yaml` существует. Если нет — предложи `/vassal-litigator:init-case` и остановись.
+ 2. Прочитай `skills/catalog/SKILL.md`. Следуй Фазе 1 (Preview, read-only): определи документы без `summary`, покажи план.
+ 3. Покажи preview Сюзерену. Жди подтверждения.
+ 4. После подтверждения: следуй Фазе 3 из `skills/catalog/SKILL.md` (Apply, Claude-main): валидируй зеркала и PLUGIN_ROOT, обнови `summary` в `.vassal/index.yaml`, запусти `generate_table.py`, запиши строку в `.vassal/history.md`.
+diff --git a/commands/intake.md b/commands/intake.md
+index b3aa6a0..0608b5b 100644
+--- a/commands/intake.md
++++ b/commands/intake.md
+@@ -6,7 +6,7 @@ description: Приём и систематизация материалов к
+ 
+ Когда пользователь запускает эту команду:
+ 
+-1. Убедись что `.vassal/case.yaml` существует. Если нет — предложи `/vassal-litigator-cc:init-case` и остановись.
++1. Убедись что `.vassal/case.yaml` существует. Если нет — предложи `/vassal-litigator:init-case` и остановись.
+ 2. Убедись что OCR-зависимости установлены (`setup.sh`). Если не запускал в этой сессии — выполни: `bash [PLUGIN_ROOT]/scripts/setup.sh`
+ 3. Прочитай `skills/intake/SKILL.md`. Следуй Фазе 1 (Preview, read-only): список файлов из `Входящие документы/`, план переименований и структуры.
+ 4. Покажи preview Сюзерену. Жди подтверждения или корректировок.
+diff --git a/commands/legal-review.md b/commands/legal-review.md
+index 53f1859..e27877e 100644
+--- a/commands/legal-review.md
++++ b/commands/legal-review.md
+@@ -9,5 +9,5 @@ description: Первичный правовой анализ дела — ср
+ 1. Прочитай скилл `skills/legal-review/SKILL.md` и следуй его инструкциям.
+ 2. Если `$ARGUMENTS` содержит конкретные вопросы — передай их в скилл как вводную Сюзерена (блок «a) Ответы на вопросы»).
+ 3. Если `$ARGUMENTS` пуст — выполни полный анализ по всем блокам.
+-4. Убедись, что `.vassal/case.yaml` и `.vassal/index.yaml` существуют. Если нет — предложи сначала `/vassal-litigator-cc:init-case` и `/vassal-litigator-cc:intake`.
++4. Убедись, что `.vassal/case.yaml` и `.vassal/index.yaml` существуют. Если нет — предложи сначала `/vassal-litigator:init-case` и `/vassal-litigator:intake`.
+ 5. Выполни полный pipeline из SKILL.md: загрузка контекста → анализ (Opus) → preview → apply.
+diff --git a/commands/reocr.md b/commands/reocr.md
+index 3a54d2e..a810939 100644
+--- a/commands/reocr.md
++++ b/commands/reocr.md
+@@ -4,4 +4,4 @@ description: Перепроверить OCR плохо распознанных
+ 
+ Запусти skill `reocr` с аргументами: $ARGUMENTS
+ 
+-Формат: `/vassal-litigator-cc:reocr [--force] [doc-NNN ...]`
++Формат: `/vassal-litigator:reocr [--force] [doc-NNN ...]`
+diff --git a/commands/timeline.md b/commands/timeline.md
+index e49cd4c..32eb008 100644
+--- a/commands/timeline.md
++++ b/commands/timeline.md
+@@ -6,7 +6,7 @@ description: Построение юридической хронологии д
+ 
+ Когда пользователь запускает эту команду:
+ 
+-1. Убедись что `.vassal/case.yaml` существует. Если нет — предложи `/vassal-litigator-cc:init-case` и остановись.
++1. Убедись что `.vassal/case.yaml` существует. Если нет — предложи `/vassal-litigator:init-case` и остановись.
+ 2. Прочитай `skills/timeline/SKILL.md` и следуй ему по схеме `preview → confirm → apply → verify`.
+ 3. В preview-фазе собери read-only сводку по источникам, текущему `case.yaml.timeline` и будущему файлу хронологии.
+ 4. Покажи preview Сюзерену и дождись явного подтверждения и выбора политики `extend` или `rebuild`.
+diff --git a/commands/update-index.md b/commands/update-index.md
+index 53d217d..625b7d0 100644
+--- a/commands/update-index.md
++++ b/commands/update-index.md
+@@ -6,7 +6,7 @@ description: Обновление и верификация индекса до
+ 
+ Когда пользователь запускает эту команду:
+ 
+-1. Убедись что `.vassal/index.yaml` существует. Если нет — предложи `/vassal-litigator-cc:init-case` и остановись.
++1. Убедись что `.vassal/index.yaml` существует. Если нет — предложи `/vassal-litigator:init-case` и остановись.
+ 2. Прочитай `skills/update-index/SKILL.md`. Следуй Фазе 1 (Сканирование и Preview, read-only).
+ 3. Покажи результат сканирования Сюзерену. Жди подтверждения действий.
+ 4. После подтверждения: продолжай по `skills/update-index/SKILL.md` к apply-фазе.
+diff --git a/scripts/setup.sh b/scripts/setup.sh
+index 80aec5e..8c4e059 100755
+--- a/scripts/setup.sh
++++ b/scripts/setup.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# setup.sh — Установка зависимостей для vassal-litigator-cc
++# setup.sh — Установка зависимостей для vassal-litigator
+ # Запускать один раз на машине после установки плагина в Claude Code.
+ # Идемпотентный: проверяет, что уже установлено, и пропускает.
+ 
+diff --git a/skills/add-evidence/SKILL.md b/skills/add-evidence/SKILL.md
+index 5f54b83..7751b20 100644
+--- a/skills/add-evidence/SKILL.md
++++ b/skills/add-evidence/SKILL.md
+@@ -9,12 +9,12 @@ description: >
+ 
+ # add-evidence — Приём дополнительных доказательств
+ 
+-Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**. Механическую классификацию, черновые подсказки по имени и типу документа main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Main-Sonnet сам принимает решения о встраивании в существующую хронологию, обновляет индекс и пишет итоговые файлы.
++Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**. Механическую классификацию, черновые подсказки по имени и типу документа main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet сам принимает решения о встраивании в существующую хронологию, обновляет индекс и пишет итоговые файлы.
+ 
+ ## Предусловия
+ 
+ - Дело инициализировано: `.vassal/case.yaml` существует.
+-- Intake уже выполнен: в `.vassal/index.yaml` есть хотя бы одна запись. Если индекс пуст — предложи сначала `/vassal-litigator-cc:intake`.
++- Intake уже выполнен: в `.vassal/index.yaml` есть хотя бы одна запись. Если индекс пуст — предложи сначала `/vassal-litigator:intake`.
+ - Папка `Входящие документы/` существует и в ней хотя бы один новый файл.
+ - Зависимости установлены (`setup.sh` запущен хотя бы один раз).
+ - Доступен `Task` с `model: "haiku"` для субагентного вызова по контракту 3.3.
+@@ -86,7 +86,7 @@ description: >
+    - `source: client`;
+    - корректно выставлены `bundle_id`/`role_in_bundle`/`parent_id`, если документ встроен в комплект;
+    - для каждого документа вызови `python3 "$PLUGIN_ROOT/scripts/classify_ocr_quality.py" --extraction-method <extraction_method> --confidence <confidence> --total-chars <total_chars> --pages <pages>` и подставь `ocr_quality`/`ocr_quality_reason` из JSON-ответа скрипта. Если `total_chars` или `pages` неизвестны или отсутствуют, передавай значение `""` или `"null"` — скрипт обработает их как `None` и не упадёт.
+-3. Если отдельный `/vassal-litigator-cc:reocr` не запускался, для обычного прохода фиксируй `ocr_reattempted: false`. Если качество низкое, обязательно оставь `ocr_quality_reason` и вынеси это в итоговое резюме.
++3. Если отдельный `/vassal-litigator:reocr` не запускался, для обычного прохода фиксируй `ocr_reattempted: false`. Если качество низкое, обязательно оставь `ocr_quality_reason` и вынеси это в итоговое резюме.
+ 4. Проверь, что для каждой новой записи создано зеркало `.vassal/mirrors/doc-*.md`, а `Входящие документы/` очищена от файлов из плана.
+ 5. Финальное резюме Сюзерену: `N новых записей, M новых комплектов, J присоединений, S сирот, K изображений → PDF, D пропущено, low/empty OCR: X`.
+ 
+diff --git a/skills/add-opponent/SKILL.md b/skills/add-opponent/SKILL.md
+index 43d6727..894a2db 100644
+--- a/skills/add-opponent/SKILL.md
++++ b/skills/add-opponent/SKILL.md
+@@ -9,7 +9,7 @@ description: >
+ 
+ # add-opponent — Приём документов оппонента
+ 
+-Скилл работает по контракту **plan → review → (revise) → apply → verify → (анализ Opus)**. Файловую часть оркестрирует **main-Sonnet**. Механическая классификация новых файлов и черновые подсказки по именам/типам делегируются **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). После apply аналитика по доводам оппонента по-прежнему может идти отдельным Opus-проходом.
++Скилл работает по контракту **plan → review → (revise) → apply → verify → (анализ Opus)**. Файловую часть оркестрирует **main-Sonnet**. Механическая классификация новых файлов и черновые подсказки по именам/типам делегируются **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). После apply аналитика по доводам оппонента по-прежнему может идти отдельным Opus-проходом.
+ 
+ ## Предусловия
+ 
+diff --git a/skills/analyze-hearing/SKILL.md b/skills/analyze-hearing/SKILL.md
+index b6b5d87..6ddf8ce 100644
+--- a/skills/analyze-hearing/SKILL.md
++++ b/skills/analyze-hearing/SKILL.md
+@@ -11,7 +11,7 @@ description: >
+ 
+ # analyze-hearing — Анализ транскрипции заседания
+ 
+-Скилл оркестрируется **main-Sonnet**. Нормализацию входа, сохранение файлов и обновление метаданных делает main-Sonnet; глубокий юридический анализ делает **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md).
++Скилл оркестрируется **main-Sonnet**. Нормализацию входа, сохранение файлов и обновление метаданных делает main-Sonnet; глубокий юридический анализ делает **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
+ 
+ Ключевой принцип: транскрипция сохраняется как отдельный артефакт заседания и анализируется как самостоятельный источник. В этой ветке нет `.docx`, нет Sonnet-subagent и нет отдельного «клиентского brief» через formatter.
+ 
+@@ -63,7 +63,7 @@ description: >
+ 
+ 1. Подготовь prompt Opus-subagent строго по контрактам 3.0 и 3.1c:
+    - `ROLE`: `Ты юрист-аналитик в скилле analyze-hearing.`
+-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
++   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+    - `CONTEXT`:
+      - `case_root`;
+      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`, `.vassal/mirrors/doc-*.md`;
+diff --git a/skills/appeal/SKILL.md b/skills/appeal/SKILL.md
+index 2489021..5cc3b66 100644
+--- a/skills/appeal/SKILL.md
++++ b/skills/appeal/SKILL.md
+@@ -8,7 +8,7 @@ description: >
+ 
+ # appeal — Апелляционная жалоба
+ 
+-Скилл следует контрактам из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Итог ветки Ф5d для `appeal`: один `.docx` в корне дела.
++Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Итог ветки Ф5d для `appeal`: один `.docx` в корне дела.
+ 
+ ## Предусловия
+ 
+@@ -44,7 +44,7 @@ description: >
+ 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
+ 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1a:
+    - `ROLE`: `Ты юрист-аналитик в скилле appeal.`
+-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
++   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+    - `CONTEXT`:
+      - `case_root`
+      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
+diff --git a/skills/build-position/SKILL.md b/skills/build-position/SKILL.md
+index 104a3c8..0418e94 100644
+--- a/skills/build-position/SKILL.md
++++ b/skills/build-position/SKILL.md
+@@ -10,7 +10,7 @@ description: >
+ 
+ # build-position — Выработка правовой позиции
+ 
+-Скилл следует контрактам из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Main-Sonnet собирает контекст и проверяет структуру, Opus-subagent формирует позицию, Sonnet-subagent оформляет `.docx`.
++Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet собирает контекст и проверяет структуру, Opus-subagent формирует позицию, Sonnet-subagent оформляет `.docx`.
+ 
+ Итог Ф5b:
+ - markdown-оригинал: `<case_root>/positions/position-vN.md`
+@@ -57,7 +57,7 @@ description: >
+ 2. Выполни `mkdir -p {{positions_dir}}` до любых записей и перед повторным вычислением версии.
+ 3. Собери prompt Opus-subagent по контрактам 3.0 и 3.1a:
+    - `ROLE`: `Ты юрист-аналитик в скилле build-position.`
+-   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
++   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+    - `CONTEXT`:
+      - `case_root`
+      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
+@@ -67,7 +67,7 @@ description: >
+    - `TASK`:
+      - собрать фабулу, квалификацию, доказательства, риски и стратегию;
+      - для рисков использовать red-team подход;
+-     - каждый юридический вывод оформлять в аудируемом формате из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md);
++     - каждый юридический вывод оформлять в аудируемом формате из [shared/conventions.md](../../shared/conventions.md);
+      - включить `## Схема сторон` с блоком ````mermaid```;
+      - использовать только допустимые верхнеуровневые секции:
+        - `## Фабула`
+diff --git a/skills/cassation/SKILL.md b/skills/cassation/SKILL.md
+index 508d4cc..c6ceb40 100644
+--- a/skills/cassation/SKILL.md
++++ b/skills/cassation/SKILL.md
+@@ -8,7 +8,7 @@ description: >
+ 
+ # cassation — Кассационная жалоба
+ 
+-Скилл следует контрактам из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Итог ветки Ф5d для `cassation`: один `.docx` в корне дела.
++Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Итог ветки Ф5d для `cassation`: один `.docx` в корне дела.
+ 
+ ## Предусловия
+ 
+@@ -44,7 +44,7 @@ description: >
+ 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
+ 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1a:
+    - `ROLE`: `Ты юрист-аналитик в скилле cassation.`
+-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
++   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+    - `CONTEXT`:
+      - `case_root`
+      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
+diff --git a/skills/catalog/SKILL.md b/skills/catalog/SKILL.md
+index 6b36c8a..afb8ef0 100644
+--- a/skills/catalog/SKILL.md
++++ b/skills/catalog/SKILL.md
+@@ -41,7 +41,7 @@ description: >
+ 1. Перед любыми изменениями повторно проверь, что для каждого подтверждённого `doc-ID` на обогащение существует `.vassal/mirrors/doc-{ID}.md`. Если хотя бы одно зеркало пропало после preview — остановись без изменений в `index.yaml`, без запуска скрипта и без записи в `history.md`.
+ 2. Определи `PLUGIN_ROOT` по трёхступенчатому fallback:
+    - `CLAUDE_PLUGIN_ROOT` из окружения;
+-   - первый совпавший путь по шаблону `~/.claude/plugins/cache/vassal-litigator-cc/*`;
++   - первый совпавший путь по шаблону `~/.claude/plugins/cache/vassal-litigator/*`;
+    - если оба варианта недоступны — запроси путь у Сюзерена и не запускай скрипт до ответа.
+ 3. Проверь, что `"[PLUGIN_ROOT]/scripts/generate_table.py"` существует. Если путь невалиден — остановись без изменений в `index.yaml`, без запуска скрипта и без записи в `history.md`.
+ 4. Только после успешной валидации зеркал и `PLUGIN_ROOT` выполни обогащение:
+diff --git a/skills/draft-judgment/SKILL.md b/skills/draft-judgment/SKILL.md
+index 44e745b..47cded4 100644
+--- a/skills/draft-judgment/SKILL.md
++++ b/skills/draft-judgment/SKILL.md
+@@ -8,7 +8,7 @@ description: >
+ 
+ # draft-judgment — Проект судебного акта
+ 
+-Скилл следует контрактам из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Итог ветки Ф5d для этого скилла: `.docx` в корне дела с processual-типом.
++Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Итог ветки Ф5d для этого скилла: `.docx` в корне дела с processual-типом.
+ 
+ ## Предусловия
+ 
+@@ -44,7 +44,7 @@ description: >
+ 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
+ 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1a:
+    - `ROLE`: `Ты юрист-аналитик в скилле draft-judgment.`
+-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
++   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+    - `CONTEXT`:
+      - `case_root`
+      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
+diff --git a/skills/intake/SKILL.md b/skills/intake/SKILL.md
+index 55095d6..8a2c8c0 100644
+--- a/skills/intake/SKILL.md
++++ b/skills/intake/SKILL.md
+@@ -12,13 +12,13 @@ description: >
+ 
+ # Intake — Приём материалов клиента
+ 
+-Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он читает метаданные дела, запускает локальные скрипты, пишет план, обновляет `.vassal/index.yaml` и `.vassal/history.md`, архивирует план и чистит временные каталоги. Механическую классификацию и черновые подсказки по именам/типам main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md).
++Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он читает метаданные дела, запускает локальные скрипты, пишет план, обновляет `.vassal/index.yaml` и `.vassal/history.md`, архивирует план и чистит временные каталоги. Механическую классификацию и черновые подсказки по именам/типам main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
+ 
+ Main-Sonnet не вставляет в subagent prompt полные тексты исходников. Он передаёт только абсолютные пути и короткие OCR-фрагменты по правилам `shared/subagent-dispatch.md` и `shared/conventions.md`.
+ 
+ ## Предусловия
+ 
+-- Дело инициализировано: существует `.vassal/case.yaml`. Если нет — предложи запустить `/vassal-litigator-cc:init-case`.
++- Дело инициализировано: существует `.vassal/case.yaml`. Если нет — предложи запустить `/vassal-litigator:init-case`.
+ - Существует папка `Входящие документы/` и в ней хотя бы один файл. Если папки нет или она пуста — сообщи Сюзерену и останови intake.
+ - В корне дела существует `.vassal/index.yaml` (после `init-case` гарантированно есть).
+ - Установлены зависимости (`tesseract`, `ocrmypdf`, `unzip`, `7z`, `tar`, `unrar`, Python-пакеты). Если `[PLUGIN_ROOT]/scripts/setup.sh` на этой машине ещё не запускался — запусти один раз.
+@@ -44,7 +44,7 @@ Main-Sonnet не вставляет в subagent prompt полные тексты
+    python3 "$PLUGIN_ROOT/scripts/prepare_intake_workdir.py" "$INCOMING_DIR" --work-dir "$WORK_DIR"
+    ```
+    Распарси JSON: поля `files[]` (каждый элемент: `source_path`, `extracted_text_preview`, `needs_image_to_pdf`, `archive_src`), `archives_unpacked`, `unsupported`. Если `unsupported[]` не пуст — сообщи Сюзерену о неподдерживаемых или проблемных архивах. Передай список `files[]` в Haiku-subagent для планирования.
+-3. Для механической классификации собери prompt субагента по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md):
++3. Для механической классификации собери prompt субагента по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md):
+    - `ROLE`: обработчик файлов в скилле `intake`;
+    - `CONTEXT`: `case_root`, `work_dir`, список `files[]` из JSON скрипта (поля `source_path` и `extracted_text_preview`);
+    - `TASK`: вернуть `new_name` и `doc_type`;
+diff --git a/skills/legal-review/SKILL.md b/skills/legal-review/SKILL.md
+index 90aaad8..f1e816a 100644
+--- a/skills/legal-review/SKILL.md
++++ b/skills/legal-review/SKILL.md
+@@ -10,7 +10,7 @@ description: >
+ 
+ # legal-review — Первичный правовой анализ
+ 
+-Скилл работает по паттерну `Sonnet-main -> Opus-subagent -> Sonnet-subagent -> arbitrum-docx` и следует контрактам из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Main-Sonnet не вставляет тексты документов inline: в субагентные вызовы передаются только абсолютные пути.
++Скилл работает по паттерну `Sonnet-main -> Opus-subagent -> Sonnet-subagent -> arbitrum-docx` и следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet не вставляет тексты документов inline: в субагентные вызовы передаются только абсолютные пути.
+ 
+ Итог Ф5a:
+ - markdown-оригинал: `.vassal/analysis/legal-review-YYYY-MM-DD.md`
+@@ -51,7 +51,7 @@ description: >
+ 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
+ 2. Собери prompt Opus-subagent строго по контрактам 3.0 и 3.1a:
+    - `ROLE`: `Ты юрист-аналитик в скилле legal-review.`
+-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
++   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+    - `CONTEXT`:
+      - `case_root`
+      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
+@@ -60,7 +60,7 @@ description: >
+    - `TASK`:
+      - выполнить первичный правовой анализ дела без галлюцинаций;
+      - разобрать квалификацию, ключевые правовые вопросы, риски и итоговые выводы;
+-     - каждый юридический вывод оформлять в аудируемом формате из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md);
++     - каждый юридический вывод оформлять в аудируемом формате из [shared/conventions.md](../../shared/conventions.md);
+      - включить `## Схема сторон` с блоком ````mermaid```;
+      - использовать только допустимые верхнеуровневые секции:
+        - `## Квалификация`
+diff --git a/skills/prepare-hearing/SKILL.md b/skills/prepare-hearing/SKILL.md
+index db2bac7..29b647a 100644
+--- a/skills/prepare-hearing/SKILL.md
++++ b/skills/prepare-hearing/SKILL.md
+@@ -10,7 +10,7 @@ description: >
+ 
+ # prepare-hearing — Подготовка к заседанию
+ 
+-Скилл следует контрактам 3.1b и 3.2 из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Итог ветки Ф5c: один `notes.md` и `N` файлов `ходатайство-*.docx` в каталоге заседания.
++Скилл следует контрактам 3.1b и 3.2 из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Итог ветки Ф5c: один `notes.md` и `N` файлов `ходатайство-*.docx` в каталоге заседания.
+ 
+ ## Предусловия
+ 
+@@ -55,7 +55,7 @@ description: >
+ 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
+ 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1b:
+    - `ROLE`: `Ты юрист-аналитик в скилле prepare-hearing.`
+-   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
++   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+    - `CONTEXT`:
+      - `case_root`
+      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
+diff --git a/skills/reocr/SKILL.md b/skills/reocr/SKILL.md
+index 426d4e8..adf4397 100644
+--- a/skills/reocr/SKILL.md
++++ b/skills/reocr/SKILL.md
+@@ -9,7 +9,7 @@ description: >
+ 
+ # ReOCR — Повторный OCR через Haiku vision
+ 
+-Скилл оркестрирует **main-Sonnet**. Он выбирает документы, рендерит страницы в PNG через [scripts/render_pages.py](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/scripts/render_pages.py), вызывает **Haiku-subagent** по контракту 3.3B из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md), затем перезаписывает зеркало и запись в `.vassal/index.yaml`.
++Скилл оркестрирует **main-Sonnet**. Он выбирает документы, рендерит страницы в PNG через [scripts/render_pages.py](../../scripts/render_pages.py), вызывает **Haiku-subagent** по контракту 3.3B из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md), затем перезаписывает зеркало и запись в `.vassal/index.yaml`.
+ 
+ ## Предусловия
+ 
+@@ -20,7 +20,7 @@ description: >
+ 
+ ## Разбор аргументов
+ 
+-1. Прочитай аргументы команды `/vassal-litigator-cc:reocr [--force] [doc-NNN ...]`.
++1. Прочитай аргументы команды `/vassal-litigator:reocr [--force] [doc-NNN ...]`.
+ 2. Выдели флаг `--force` и список `doc-NNN`.
+ 3. Если явно указаны `doc-NNN`, работай только с ними.
+ 4. Если `doc-NNN` не указаны, выбери записи из `.vassal/index.yaml`, где одновременно:
+@@ -61,7 +61,7 @@ description: >
+      ```
+      Если `libreoffice` недоступен — сообщи причину, пометь попытку как выполненную и перейди к следующему документу.
+    - прочие форматы: сообщи, что формат не поддерживается для `reocr`, пометь попытку как выполненную и перейди к следующему документу.
+-3. Собери список `page-*.png` из `TMP` и подготовь prompt Haiku-subagent строго по контракту 3.3B из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md):
++3. Собери список `page-*.png` из `TMP` и подготовь prompt Haiku-subagent строго по контракту 3.3B из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md):
+    - `ROLE`: `Ты OCR через vision в скилле reocr.`
+    - `CONTEXT`: абсолютный путь к исходнику и список абсолютных путей к PNG.
+    - `TASK`: извлечь текст максимально точно, таблицы отдать markdown-таблицами, рукописное помечать `[рукописно: ...]`, неразборчивое — `[неразборчиво]`.
+@@ -78,7 +78,7 @@ description: >
+ 
+ ## Перезапись зеркала
+ 
+-Делай read-modify-write существующего frontmatter и синхронизируй его с [shared/mirror-template.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/mirror-template.md).
++Делай read-modify-write существующего frontmatter и синхронизируй его с [shared/mirror-template.md](../../shared/mirror-template.md).
+ 
+ Существующий frontmatter зеркала используй как базу целиком. Не удаляй и не обнуляй поля, которых нет в списке обновлений ниже: должны сохраняться, например, `doc_type`, `source_file`, `parties`, `origin_name`, `intake_batch`, `bundle`, `bundle_item_index`, `needs_manual_review`, `source` и любые другие уже присутствующие поля.
+ 
+diff --git a/skills/timeline/SKILL.md b/skills/timeline/SKILL.md
+index b0c80e8..19de15f 100644
+--- a/skills/timeline/SKILL.md
++++ b/skills/timeline/SKILL.md
+@@ -10,7 +10,7 @@ description: >
+ 
+ # Timeline — Хронология дела
+ 
+-Скилл работает по схеме **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**, а аналитическую сборку хронологии выполняет **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Sidecar-визуализации и `.docx` в этой ветке не используются.
++Скилл работает по схеме **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**, а аналитическую сборку хронологии выполняет **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Sidecar-визуализации и `.docx` в этой ветке не используются.
+ 
+ Main-Sonnet не вставляет в prompt полные тексты документов inline. В субагентный вызов передаются только абсолютные пути к `case.yaml`, `index.yaml`, зеркалам и, при наличии, только к `hearings/*/analysis.md`.
+ 
+@@ -65,9 +65,9 @@ Main-Sonnet не вставляет в prompt полные тексты доку
+ 
+ ## Фаза 3 — Apply (main-Sonnet + Opus-subagent)
+ 
+-1. Собери prompt Opus-subagent строго по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md):
++1. Собери prompt Opus-subagent строго по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md):
+    - `ROLE`: `Ты юрист-аналитик в скилле timeline.`
+-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
++   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
+    - `CONTEXT`: абсолютные пути к `case_root`, `.vassal/case.yaml`, `.vassal/index.yaml`, `.vassal/mirrors/doc-*.md` и доступным `hearings/*/analysis.md`; никакие другие файлы из `hearings/**` в этот контекст не включай.
+    - `TASK`: собрать юридическую хронологию без галлюцинаций, опираясь только на указанные файлы; сохранить ручные события `source: user`; обязательно выдать:
+      - секцию `## События` с markdown-таблицей, где колонки строго `Дата | Источник | Событие`;
+diff --git a/skills/update-index/SKILL.md b/skills/update-index/SKILL.md
+index 09f222a..787753f 100644
+--- a/skills/update-index/SKILL.md
++++ b/skills/update-index/SKILL.md
+@@ -12,7 +12,7 @@ description: >
+ 
+ # Update-Index — Обновление и верификация индекса
+ 
+-Скилл работает по контракту **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он сам читает `.vassal/index.yaml`, сканирует файловую систему, создаёт/удаляет md-зеркала, обновляет `.vassal/history.md` и архивирует лог прогона. При большом числе документов (ориентир: >30 затронутых записей) main-Sonnet может опционально делегировать **Haiku-subagent** только механические grep/YAML-сводки по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md), но все записи в файлы дела делает только main-Sonnet.
++Скилл работает по контракту **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он сам читает `.vassal/index.yaml`, сканирует файловую систему, создаёт/удаляет md-зеркала, обновляет `.vassal/history.md` и архивирует лог прогона. При большом числе документов (ориентир: >30 затронутых записей) main-Sonnet может опционально делегировать **Haiku-subagent** только механические grep/YAML-сводки по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md), но все записи в файлы дела делает только main-Sonnet.
+ 
+ ## Предусловия
+ 
+@@ -63,7 +63,7 @@ python3 "$PLUGIN_ROOT/scripts/scan_case_state.py" "$CASE_ROOT"
+    python3 "$PLUGIN_ROOT/scripts/extract_text.py" "$file" --output-dir "$TMP" > "$OCR_JSON"
+    ```
+    Перед OCR обязательно приведи `file` к каноническому пути и проверь, что он резолвится внутри корня дела; если путь уводит чтение за пределы case root, останови apply для этого файла. Затем прочитай `saved_to` из JSON-вывода `extract_text.py` и используй именно этот путь к `.txt`. Если нужен ожидаемый `<stem>`, считай его строго как `Path(filepath).stem` в Python, то есть имя файла без последнего суффикса. Перед подготовкой зеркала обязательно проверь, что `extract_text.py` завершился с `exit 0`, `saved_to` присутствует, резолвится внутри текущего `$TMP`, оканчивается на `.txt` и указывает на обычный файл. Если любой из этих пунктов не выполнен, прерви apply для данного файла без записи зеркала и без добавления записи в индекс; молча считать тело пустым запрещено.
+-3. Сначала собери candidate-зеркало в `$TMP` по шаблону из [shared/mirror-template.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/mirror-template.md): frontmatter должен отражать будущую запись индекса, а тело зеркала — полный извлечённый текст без усечения по страницам или символам. Не публикуй зеркало в `.vassal/mirrors/` до успешного коммита индекса.
++3. Сначала собери candidate-зеркало в `$TMP` по шаблону из [shared/mirror-template.md](../../shared/mirror-template.md): frontmatter должен отражать будущую запись индекса, а тело зеркала — полный извлечённый текст без усечения по страницам или символам. Не публикуй зеркало в `.vassal/mirrors/` до успешного коммита индекса.
+ 4. Добавь запись в candidate-версию `.vassal/index.yaml` для нового документа. Минимально зафиксируй:
+    - `id`, `title`, `date`, `type`, `source`, `file`, `mirror`;
+    - `origin` (`name`, `date`, `batch: update-index-YYYY-MM-DD`);
+@@ -112,7 +112,7 @@ python3 "$PLUGIN_ROOT/scripts/scan_case_state.py" "$CASE_ROOT"
+ 1. Снова прочитай `.vassal/index.yaml` и проверь, что все затронутые surviving-записи читаются и указывают на существующие `file`/`mirror`.
+ 2. Для всех затронутых документов выставь `ocr_quality`/`ocr_quality_reason` через единый скрипт:
+    - вызови `python3 "$PLUGIN_ROOT/scripts/classify_ocr_quality.py" --extraction-method <extraction_method> --confidence <confidence> --total-chars <total_chars> --pages <pages>` и подставь результат в поля. Если `total_chars` или `pages` неизвестны или отсутствуют, передавай значение `""` или `"null"` — скрипт обработает их как `None` и не упадёт.
+-3. Для `update-index`, если отдельный `/vassal-litigator-cc:reocr` не запускался, фиксируй `ocr_reattempted: false`.
++3. Для `update-index`, если отдельный `/vassal-litigator:reocr` не запускался, фиксируй `ocr_reattempted: false`.
+ 6. Для записей с `ocr_quality: ok` всегда ставь `ocr_quality_reason: ""`. Если качество `low` или `empty`, не скрывай это в резюме: перечисли `doc-ID` и причину ручной проверки.
+ 7. Проверь, что:
+    - новые зеркала созданы, а пересозданные зеркала обновлены;
+diff --git a/tests/README.md b/tests/README.md
+index e12c257..52fb8e1 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -4,7 +4,7 @@ Smoke-тесты — это руководства для ручной пров
+ 
+ ## Предварительные требования
+ 
+-- Установлен плагин `vassal-litigator-cc` в Claude Code
++- Установлен плагин `vassal-litigator` в Claude Code
+ - Доступны модели и инструменты, которые требуют соответствующие скиллы
+ - Python `>= 3.9`
+ - Для ручных проверок `catalog` полезны пакеты `yaml` и `openpyxl`
+@@ -77,7 +77,7 @@ Legacy-заметка: директория `.vassal/codex-logs/` может о
+ ```bash
+ cd /tmp
+ 
+-PLUGIN_ROOT=/path/to/vassal-litigator-cc
++PLUGIN_ROOT=/path/to/vassal-litigator
+ 
+ for t in "$PLUGIN_ROOT"/tests/smoke/*.sh; do
+   bash "$t" "$PLUGIN_ROOT"
+diff --git a/tests/smoke/test-add-evidence.sh b/tests/smoke/test-add-evidence.sh
+index 228e758..f047e7f 100755
+--- a/tests/smoke/test-add-evidence.sh
++++ b/tests/smoke/test-add-evidence.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-add-evidence.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-add-evidence.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение и выводит шаги для ручной проверки add-evidence
+@@ -64,10 +64,10 @@ $SMOKE_CASE
+ 1. Перейди в smoke-директорию:
+    cd "$SMOKE_CASE"
+ 2. Запусти Claude Code в этой папке.
+-3. Выполни /vassal-litigator-cc:init-case и дождись завершения базового intake на стартовой fixture-поставке.
++3. Выполни /vassal-litigator:init-case и дождись завершения базового intake на стартовой fixture-поставке.
+ 4. Добавь новый полнотекстовый документ для догрузки:
+    cp "$PAYLOAD_DIR/большой-договор-evidence.pdf" "$SMOKE_CASE/Входящие документы/большой-договор-evidence.pdf"
+-5. Выполни: /vassal-litigator-cc:add-evidence
++5. Выполни: /vassal-litigator:add-evidence
+ 6. Проверь preview:
+    - в плане есть новый документ "большой-договор-evidence.pdf"
+    - для него назначен новый doc-ID
+diff --git a/tests/smoke/test-add-opponent.sh b/tests/smoke/test-add-opponent.sh
+index 4061354..929393b 100755
+--- a/tests/smoke/test-add-opponent.sh
++++ b/tests/smoke/test-add-opponent.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-add-opponent.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-add-opponent.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение и выводит шаги для ручной проверки add-opponent
+@@ -64,10 +64,10 @@ $SMOKE_CASE
+ 1. Перейди в smoke-директорию:
+    cd "$SMOKE_CASE"
+ 2. Запусти Claude Code в этой папке.
+-3. Выполни /vassal-litigator-cc:init-case и дождись завершения базового intake.
++3. Выполни /vassal-litigator:init-case и дождись завершения базового intake.
+ 4. Добавь новую поставку оппонента:
+    cp "$PAYLOAD_DIR/большой-отзыв-ответчика.pdf" "$SMOKE_CASE/Входящие документы/большой-отзыв-ответчика.pdf"
+-5. Выполни: /vassal-litigator-cc:add-opponent
++5. Выполни: /vassal-litigator:add-opponent
+ 6. Проверь preview:
+    - найден один новый файл
+    - выбран оппонент из карточки дела
+diff --git a/tests/smoke/test-analytical-review.sh b/tests/smoke/test-analytical-review.sh
+index 79dff9a..b27313f 100644
+--- a/tests/smoke/test-analytical-review.sh
++++ b/tests/smoke/test-analytical-review.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-analytical-review.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-analytical-review.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение и выводит шаги для ручной проверки legal-review
+@@ -66,7 +66,7 @@ __SMOKE_CASE__
+    cd "__SMOKE_CASE__"
+ 2. Запусти Claude Code в этой папке.
+ 3. Если intake ещё не выполнен, сначала сделай init-case + intake на fixture-документах.
+-4. Выполни: /vassal-litigator-cc:legal-review
++4. Выполни: /vassal-litigator:legal-review
+ 5. Подтверди preview/apply.
+ 
+ ОЖИДАЕМЫЙ РЕЗУЛЬТАТ:
+diff --git a/tests/smoke/test-catalog.sh b/tests/smoke/test-catalog.sh
+index 51e6d18..ef03e43 100755
+--- a/tests/smoke/test-catalog.sh
++++ b/tests/smoke/test-catalog.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-catalog.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-catalog.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/ или /private/tmp/.
+ Скрипт готовит smoke-окружение, запускает generate_table.py и проверяет
+diff --git a/tests/smoke/test-draft-judgment.sh b/tests/smoke/test-draft-judgment.sh
+index 385c126..12676a0 100644
+--- a/tests/smoke/test-draft-judgment.sh
++++ b/tests/smoke/test-draft-judgment.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-draft-judgment.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-draft-judgment.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение и выводит шаги для ручной проверки draft-judgment
+@@ -88,7 +88,7 @@ __SMOKE_CASE__
+    cd "__SMOKE_CASE__"
+ 2. Запусти Claude Code в этой папке.
+ 3. Если база дела ещё не подготовлена, сначала выполни init-case + intake.
+-4. Выполни: /vassal-litigator-cc:draft-judgment
++4. Выполни: /vassal-litigator:draft-judgment
+ 5. Подтверди preview/apply.
+ 6. При необходимости сверяй форму Opus-output с `.fixture-draft-judgment-opus.md`.
+ 7. Если main не сохраняет markdown-артефакт сам, сохрани фактический Opus-output в `__SMOKE_CASE__/.captured-draft-judgment-opus.md`, иначе проверка маркера `READY_FOR_DOCX` не считается пройденной.
+diff --git a/tests/smoke/test-intake.sh b/tests/smoke/test-intake.sh
+index f193014..c2e678c 100755
+--- a/tests/smoke/test-intake.sh
++++ b/tests/smoke/test-intake.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-intake.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-intake.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение и выводит шаги для ручной проверки intake
+@@ -69,7 +69,7 @@ $SMOKE_CASE
+ 1. Перейди в smoke-директорию:
+    cd "$SMOKE_CASE"
+ 2. Запусти Claude Code в этой папке.
+-3. Выполни: /vassal-litigator-cc:init-case
++3. Выполни: /vassal-litigator:init-case
+ 4. Заполни карточку (если init-case запросит):
+    - Клиент: ООО "Ромашка" (истец)
+    - Оппонент: ООО "Лютик" (ответчик)
+diff --git a/tests/smoke/test-prepare-hearing.sh b/tests/smoke/test-prepare-hearing.sh
+index 0e3339f..9c55e7f 100644
+--- a/tests/smoke/test-prepare-hearing.sh
++++ b/tests/smoke/test-prepare-hearing.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-prepare-hearing.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-prepare-hearing.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение и выводит шаги для ручной проверки prepare-hearing
+@@ -93,7 +93,7 @@ __SMOKE_CASE__
+    cd "__SMOKE_CASE__"
+ 2. Запусти Claude Code в этой папке.
+ 3. Если база дела ещё не подготовлена, сначала выполни init-case + intake.
+-4. Выполни: /vassal-litigator-cc:prepare-hearing
++4. Выполни: /vassal-litigator:prepare-hearing
+ 5. Подтверди preview/apply.
+ 6. Сравни Opus-output со структурой из `.fixture-prepare-hearing-opus.md`:
+    - `## Заметки`
+diff --git a/tests/smoke/test-reocr.sh b/tests/smoke/test-reocr.sh
+index 92e553c..b2ef775 100755
+--- a/tests/smoke/test-reocr.sh
++++ b/tests/smoke/test-reocr.sh
+@@ -4,11 +4,11 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-reocr.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-reocr.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение для reocr: плохой скан сначала должен получить
+-`ocr_quality: low` после intake, затем после `/vassal-litigator-cc:reocr` перейти
++`ocr_quality: low` после intake, затем после `/vassal-litigator:reocr` перейти
+ в `haiku-vision` с `ocr_reattempted: true`.
+ EOF
+ }
+@@ -69,7 +69,7 @@ $SMOKE_CASE
+ 1. Перейди в smoke-директорию:
+    cd "$SMOKE_CASE"
+ 2. Запусти Claude Code в этой папке.
+-3. Выполни /vassal-litigator-cc:init-case и дождись завершения базового intake.
++3. Выполни /vassal-litigator:init-case и дождись завершения базового intake.
+ 4. Найди doc-ID плохого скана и проверь, что после intake он имеет `ocr_quality: low`:
+    export SMOKE_CASE="$SMOKE_CASE"; export PLUGIN_ROOT="$PLUGIN_ROOT"
+    source "\$SMOKE_CASE/.smoke-fulltext.sh"
+@@ -128,7 +128,7 @@ print((case / mirror_rel).stat().st_size)
+ PY
+ )
+    export VISION_RAW="$SMOKE_CASE/.smoke-vision-raw.md"
+-6. Выполни: /vassal-litigator-cc:reocr \$BAD_SCAN_ID
++6. Выполни: /vassal-litigator:reocr \$BAD_SCAN_ID
+ 7. В CI/ручной отладке сохрани сырой markdown OUTPUT Haiku-subagent до перезаписи зеркала в:
+    \$VISION_RAW
+ 8. Проверь результат reocr:
+diff --git a/tests/smoke/test-timeline.sh b/tests/smoke/test-timeline.sh
+index ca9fee0..030a9e4 100755
+--- a/tests/smoke/test-timeline.sh
++++ b/tests/smoke/test-timeline.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-timeline.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-timeline.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение и выводит шаги для ручной проверки timeline
+@@ -65,7 +65,7 @@ __SMOKE_CASE__
+    cd "__SMOKE_CASE__"
+ 2. Запусти Claude Code в этой папке.
+ 3. Если intake ещё не выполнен в этом каталоге, сначала выполни init-case + intake на fixture-документах.
+-4. Выполни: /vassal-litigator-cc:timeline
++4. Выполни: /vassal-litigator:timeline
+ 5. В preview выбери политику extend или rebuild.
+ 6. Подтверди apply.
+ 
+diff --git a/tests/smoke/test-update-index.sh b/tests/smoke/test-update-index.sh
+index 4dba8a2..9e4a5ee 100755
+--- a/tests/smoke/test-update-index.sh
++++ b/tests/smoke/test-update-index.sh
+@@ -4,7 +4,7 @@ set -euo pipefail
+ 
+ print_usage() {
+     cat <<'EOF'
+-USAGE: bash tests/smoke/test-update-index.sh /path/to/vassal-litigator-cc
++USAGE: bash tests/smoke/test-update-index.sh /path/to/vassal-litigator
+ 
+ Запускать из директории внутри /tmp/.
+ Скрипт готовит smoke-окружение и выводит шаги для ручной проверки update-index
+@@ -67,7 +67,7 @@ __SMOKE_CASE__
+ 1. Перейди в smoke-директорию:
+    cd "__SMOKE_CASE__"
+ 2. Запусти Claude Code в этой папке.
+-3. Выполни /vassal-litigator-cc:init-case и дождись завершения базового intake.
++3. Выполни /vassal-litigator:init-case и дождись завершения базового intake.
+ 4. Подготовь новый файл для режима добавления:
+    cp "__PAYLOAD_DIR__/большой-договор-update-index.pdf" "__SMOKE_CASE__/Материалы от клиента/2026-04-22 Большой документ для update-index.pdf"
+ 5. Подготовь устаревшее зеркало для режима пересоздания:
+@@ -89,7 +89,7 @@ PY
+    export STALE_FILE=\$(source_of_id "\$STALE_ID")
+    cp "__PAYLOAD_DIR__/большой-договор-update-index.pdf" "__SMOKE_CASE__/\$STALE_FILE"
+    touch -m "__SMOKE_CASE__/\$STALE_FILE"
+-6. Выполни: /vassal-litigator-cc:update-index
++6. Выполни: /vassal-litigator:update-index
+ 7. Проверь preview:
+    - новый файл `2026-04-22 Большой документ для update-index.pdf` попал в режим добавления
+    - `\$STALE_ID` попал в список устаревших зеркал
+-- 
+2.43.0
+
+
+From fed6255b4b62ad861aa8288341fa5c36f3e00dd5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 10:30:11 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?fix(legal-review):=20=D0=B8=D1=81=D0=BF?=
+ =?UTF-8?q?=D1=80=D0=B0=D0=B2=D0=B8=D1=82=D1=8C=20=D0=BE=D1=88=D0=B8=D0=B1?=
+ =?UTF-8?q?=D0=BA=D0=B8=20=D0=B2=20=D1=81=D0=BF=D1=80=D0=B0=D0=B2=D0=BE?=
+ =?UTF-8?q?=D1=87=D0=BD=D0=B8=D0=BA=D0=B0=D1=85=20=D1=81=D1=80=D0=BE=D0=BA?=
+ =?UTF-8?q?=D0=BE=D0=B2=20=D0=B8=20=D0=BF=D1=80=D0=B5=D1=82=D0=B5=D0=BD?=
+ =?UTF-8?q?=D0=B7=D0=B8=D0=BE=D0=BD=D0=BD=D0=BE=D0=B3=D0=BE=20=D0=BF=D0=BE?=
+ =?UTF-8?q?=D1=80=D1=8F=D0=B4=D0=BA=D0=B0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+deadlines-reference.md:
+- ст. 392 ТК: спор об увольнении — 1 месяц (было 3 месяца); пометка о ред. с 01.09.2026
+- ст. 725 ГК: для зданий и сооружений — ст. 196, а не «5 лет»
+- 3 месяца при нарушении преимущественного права — п. 3 ст. 250 ГК (было ст. 252)
+- добавлена кассация в СКЭС ВС РФ (ч. 1 ст. 291.2 АПК); надзор — ч. 4 ст. 308.1
+- уточнено приостановление давности при претензионном порядке (п. 3 ст. 202 ГК, п. 16 ПП ВС № 43)
+
+pretrial-reference.md:
+- срок ожидания — со дня направления претензии, а не получения
+- приказное производство убрано из исключений ч. 5 ст. 4 АПК
+- договор может устанавливать иной (в т.ч. более короткий) срок
+- ОСАГО/КАСКО: финансовый уполномоченный (123-ФЗ), срок ответа по ОСАГО
+- госконтракты: убрана необоснованная ссылка на ст. 95 44-ФЗ
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JpoA6rBrsAt5P8cDkh4rCj
+---
+ .../references/deadlines-reference.md         | 15 ++++++-----
+ .../references/pretrial-reference.md          | 25 +++++++++++--------
+ 2 files changed, 23 insertions(+), 17 deletions(-)
+
+diff --git a/skills/legal-review/references/deadlines-reference.md b/skills/legal-review/references/deadlines-reference.md
+index 09f0ca0..3f083fe 100644
+--- a/skills/legal-review/references/deadlines-reference.md
++++ b/skills/legal-review/references/deadlines-reference.md
+@@ -1,5 +1,7 @@
+ # Справочник: Пресекательные и процессуальные сроки
+ 
++> Последняя сверка с открытыми источниками: 2026-11-30. Перед использованием в деле сверяйте нормы по актуальной редакции (КонсультантПлюс / Гарант).
++
+ ## 1. Исковая давность
+ 
+ ### Общий срок
+@@ -18,10 +20,10 @@
+ | Оспоримые сделки | 1 год | ст. 181 ГК, п. 2 |
+ | Ничтожные сделки (применение последствий) | 3 года | ст. 181 ГК, п. 1 |
+ | Перевозка грузов | 1 год | ст. 797 ГК |
+-| Качество работ (подряд) | 1 год (общий), 5 лет (недвижимость) | ст. 725 ГК |
++| Качество работ (подряд) | 1 год; для зданий и сооружений — общий срок по ст. 196 ГК (3 года). Не путать с 5-летним сроком обнаружения недостатков (ст. 756 ГК) | п. 1 ст. 725 ГК |
+ | Страхование (имущественное) | 2 года | ст. 966 ГК |
+-| Товарищество (выдел доли) | 3 месяца | ст. 252 ГК |
+-| Трудовые споры (работник→суд) | 3 месяца / 1 год (увольнение / невыплата) | ст. 392 ТК |
++| Перевод прав покупателя при нарушении преимущественного права покупки доли | 3 месяца | п. 3 ст. 250 ГК |
++| Трудовые споры (работник→суд) | 3 месяца — общий; 1 месяц — увольнение (с вручения приказа / выдачи трудовой книжки); 1 год — невыплата зарплаты и иных выплат | ст. 392 ТК (сверить с ред. от 25.05.2026, действует с 01.09.2026) |
+ 
+ ### Приостановление (ст. 202 ГК РФ)
+ Срок приостанавливается на время:
+@@ -29,7 +31,7 @@
+ 2. Нахождения стороны в ВС РФ на военном положении
+ 3. Моратория Правительства РФ
+ 4. Приостановления действия закона, регулирующего отношение
+-5. **Обязательного досудебного порядка** — на период от направления претензии до получения ответа (или истечения срока ответа), но не более 6 месяцев (п. 3 ст. 202 ГК, п. 16 Постановления Пленума ВС РФ от 29.09.2015 № 43)
++5. **Обязательного досудебного порядка** — на срок, установленный законом для такой процедуры, а если он не установлен — на 6 месяцев (п. 3 ст. 202 ГК). Для претензионного порядка по ч. 5 ст. 4 АПК давность приостанавливается на 30 календарных дней или на иной срок, установленный договором (п. 16 Постановления Пленума ВС РФ от 29.09.2015 № 43)
+ 
+ ### Перерыв (ст. 203 ГК РФ)
+ Срок прерывается **признанием долга**. После перерыва начинается заново.
+@@ -53,8 +55,9 @@
+ | Действие | Срок | Основание |
+ |----------|------|-----------|
+ | Апелляционная жалоба | 1 месяц с даты изготовления решения | ст. 259 АПК |
+-| Кассационная жалоба | 2 месяца с вступления в силу | ст. 276 АПК |
+-| Надзорная жалоба | 3 месяца с вступления в силу | ст. 308.1 АПК |
++| Кассационная жалоба (в арбитражный суд округа) | 2 месяца с вступления в силу | ст. 276 АПК |
++| Кассационная жалоба в Судебную коллегию ВС РФ | 2 месяца со дня вступления в силу последнего обжалуемого акта | ч. 1 ст. 291.2 АПК |
++| Надзорная жалоба | 3 месяца с вступления в силу последнего обжалуемого акта | ч. 4 ст. 308.1 АПК |
+ | Заявление о пересмотре по новым/вновь открывшимся | 3 месяца | ст. 312 АПК |
+ | Предъявление ИД к исполнению | 3 года с вступления в силу | ст. 321 АПК |
+ | Отзыв на иск | срок, установленный судом | ст. 131 АПК |
+diff --git a/skills/legal-review/references/pretrial-reference.md b/skills/legal-review/references/pretrial-reference.md
+index 67a16e0..d7dbd7e 100644
+--- a/skills/legal-review/references/pretrial-reference.md
++++ b/skills/legal-review/references/pretrial-reference.md
+@@ -1,5 +1,7 @@
+ # Справочник: Досудебный (претензионный) порядок
+ 
++> Последняя сверка с открытыми источниками: 2026-11-30. Перед использованием в деле сверяйте нормы по актуальной редакции (КонсультантПлюс / Гарант).
++
+ ## 1. Обязательный досудебный порядок
+ 
+ ### Общее правило (ч. 5 ст. 4 АПК РФ)
+@@ -15,15 +17,16 @@
+ - Дела о защите прав группы лиц
+ - Дела о досрочном прекращении охраны товарного знака
+ - Дела об оспаривании решений третейских судов
+-- Дела по приказному производству
++
++> Приказное производство в перечень исключений **не входит**: по денежным требованиям из договоров претензионный порядок соблюдается и перед подачей заявления о выдаче судебного приказа (см. Постановление Пленума ВС РФ от 27.12.2016 № 62, п. 3). [требует проверки по актуальной редакции]
+ 
+ ### Специальные сроки по закону
+ | Вид спора | Срок | Основание |
+ |-----------|------|-----------|
+ | Споры о перевозке грузов | предъявление претензии обязательно | ст. 797 ГК |
+-| Споры из ОСАГО | 10 раб. дней | ФЗ об ОСАГО |
+-| Споры из КАСКО | 10 раб. дней | ФЗ о страховании |
+-| Споры из госконтрактов | 30 дней | ФЗ-44, ст. 95 |
++| Споры из ОСАГО | 10 календарных дней на ответ страховщика (без учёта нерабочих праздничных дней); для потерпевших-граждан затем обязательно обращение к финансовому уполномоченному | п. 1 ст. 16.1 ФЗ об ОСАГО; ФЗ от 04.06.2018 № 123-ФЗ |
++| Споры из КАСКО и иного добровольного страхования (потребитель) | обязательно обращение к финансовому уполномоченному (для требований в пределах лимита закона) | ФЗ от 04.06.2018 № 123-ФЗ, ст. 25 [требует проверки] |
++| Споры из госконтрактов | специального срока нет: общее правило ч. 5 ст. 4 АПК (30 дней), если иное не установлено контрактом | ч. 5 ст. 4 АПК [требует проверки] |
+ | Расторжение / изменение договора | разумный срок (по практике 30 дней) | ст. 452 ГК |
+ | Споры с почтой (РПО) | 30 дней | ФЗ о почтовой связи |
+ | Споры с перевозчиком (ж/д) | 30 дней | Устав ж/д транспорта |
+@@ -49,9 +52,9 @@
+   - Уведомление о вручении
+   - Или распечатка с track-номером с сайта Почты России
+ - [ ] **Срок ожидания выдержан:**
+-  - 30 дней с момента получения (не отправки!)
++  - 30 календарных дней **со дня направления** претензии (ч. 5 ст. 4 АПК), а не со дня её получения
+   - Или иной срок из договора / закона
+-  - Дата получения = дата уведомления или расчёт по контрольным срокам почты
++  - Если договор считает срок от получения претензии — дату получения подтверждают уведомлением о вручении или отчётом об отслеживании
+ 
+ ### Частые ошибки (основания для оставления без рассмотрения)
+ 
+@@ -75,11 +78,11 @@
+ - Дополнительные требования к содержанию
+ - Обязательность досудебного урегулирования для споров, где по закону оно не обязательно
+ 
+-**Важно:** договорный порядок имеет приоритет перед законным (30 дней) только если он **более строгий** (дольше, подробнее). Сокращение срока ниже разумного может быть признано злоупотреблением.
++**Важно:** ч. 5 ст. 4 АПК прямо допускает, что договор устанавливает **иные** срок и (или) порядок — как более длинный, так и более короткий срок. Договорное условие применяется вместо 30-дневного срока закона. Одностороннее сокращение срока в самой претензии (без условия в договоре) срок не меняет.
+ 
+ ## 4. Влияние на исковую давность
+ 
+-Направление претензии **приостанавливает** течение исковой давности:
+-- С даты направления до даты получения ответа
+-- Или до истечения срока ответа (если ответ не получен)
+-- Но не более чем на **6 месяцев** (п. 3 ст. 202 ГК РФ)
++Обязательный претензионный порядок **приостанавливает** течение исковой давности (п. 3 ст. 202 ГК РФ):
++- на срок, установленный законом для процедуры (по ч. 5 ст. 4 АПК — 30 календарных дней) или договором;
++- если срок законом не установлен — на 6 месяцев;
++- см. п. 16 Постановления Пленума ВС РФ от 29.09.2015 № 43.
+-- 
+2.43.0
+
