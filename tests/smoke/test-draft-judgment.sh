@@ -4,7 +4,7 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-draft-judgment.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-draft-judgment.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки draft-judgment
@@ -88,7 +88,7 @@ __SMOKE_CASE__
    cd "__SMOKE_CASE__"
 2. Запусти Claude Code в этой папке.
 3. Если база дела ещё не подготовлена, сначала выполни init-case + intake.
-4. Выполни: /vassal-litigator-cc:draft-judgment
+4. Выполни: /vassal-litigator:draft-judgment
 5. Подтверди preview/apply.
 6. При необходимости сверяй форму Opus-output с `.fixture-draft-judgment-opus.md`.
 7. Если main не сохраняет markdown-артефакт сам, сохрани фактический Opus-output в `__SMOKE_CASE__/.captured-draft-judgment-opus.md`, иначе проверка маркера `READY_FOR_DOCX` не считается пройденной.

@@ -6,7 +6,7 @@ description: Обновление и верификация индекса до�
 
 Когда пользователь запускает эту команду:
 
-1. Убедись что `.vassal/index.yaml` существует. Если нет — предложи `/vassal-litigator-cc:init-case` и остановись.
+1. Убедись что `.vassal/index.yaml` существует. Если нет — предложи `/vassal-litigator:init-case` и остановись.
 2. Прочитай `skills/update-index/SKILL.md`. Следуй Фазе 1 (Сканирование и Preview, read-only).
 3. Покажи результат сканирования Сюзерену. Жди подтверждения действий.
 4. После подтверждения: продолжай по `skills/update-index/SKILL.md` к apply-фазе.

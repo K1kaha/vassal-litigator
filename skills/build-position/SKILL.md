@@ -10,7 +10,7 @@ description: >
 
 # build-position — Выработка правовой позиции
 
-Скилл следует контрактам из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Main-Sonnet собирает контекст и проверяет структуру, Opus-subagent формирует позицию, Sonnet-subagent оформляет `.docx`.
+Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet собирает контекст и проверяет структуру, Opus-subagent формирует позицию, Sonnet-subagent оформляет `.docx`.
 
 Итог Ф5b:
 - markdown-оригинал: `<case_root>/positions/position-vN.md`
@@ -57,7 +57,7 @@ description: >
 2. Выполни `mkdir -p {{positions_dir}}` до любых записей и перед повторным вычислением версии.
 3. Собери prompt Opus-subagent по контрактам 3.0 и 3.1a:
    - `ROLE`: `Ты юрист-аналитик в скилле build-position.`
-   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
+   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
    - `CONTEXT`:
      - `case_root`
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
@@ -67,7 +67,7 @@ description: >
    - `TASK`:
      - собрать фабулу, квалификацию, доказательства, риски и стратегию;
      - для рисков использовать red-team подход;
-     - каждый юридический вывод оформлять в аудируемом формате из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md);
+     - каждый юридический вывод оформлять в аудируемом формате из [shared/conventions.md](../../shared/conventions.md);
      - включить `## Схема сторон` с блоком ````mermaid```;
      - использовать только допустимые верхнеуровневые секции:
        - `## Фабула`

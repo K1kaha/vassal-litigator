@@ -8,7 +8,7 @@ description: >
 
 # draft-judgment — Проект судебного акта
 
-Скилл следует контрактам из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Итог ветки Ф5d для этого скилла: `.docx` в корне дела с processual-типом.
+Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Итог ветки Ф5d для этого скилла: `.docx` в корне дела с processual-типом.
 
 ## Предусловия
 
@@ -44,7 +44,7 @@ description: >
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1a:
    - `ROLE`: `Ты юрист-аналитик в скилле draft-judgment.`
-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
+   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
    - `CONTEXT`:
      - `case_root`
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`

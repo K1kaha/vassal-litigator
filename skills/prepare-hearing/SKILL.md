@@ -10,7 +10,7 @@ description: >
 
 # prepare-hearing — Подготовка к заседанию
 
-Скилл следует контрактам 3.1b и 3.2 из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Итог ветки Ф5c: один `notes.md` и `N` файлов `ходатайство-*.docx` в каталоге заседания.
+Скилл следует контрактам 3.1b и 3.2 из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Итог ветки Ф5c: один `notes.md` и `N` файлов `ходатайство-*.docx` в каталоге заседания.
 
 ## Предусловия
 
@@ -55,7 +55,7 @@ description: >
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1b:
    - `ROLE`: `Ты юрист-аналитик в скилле prepare-hearing.`
-   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
+   - `THINKING`: `think harder` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
    - `CONTEXT`:
      - `case_root`
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`

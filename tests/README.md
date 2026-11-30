@@ -4,7 +4,7 @@ Smoke-тесты — это руководства для ручной пров�
 
 ## Предварительные требования
 
-- Установлен плагин `vassal-litigator-cc` в Claude Code
+- Установлен плагин `vassal-litigator` в Claude Code
 - Доступны модели и инструменты, которые требуют соответствующие скиллы
 - Python `>= 3.9`
 - Для ручных проверок `catalog` полезны пакеты `yaml` и `openpyxl`
@@ -77,7 +77,7 @@ Legacy-заметка: директория `.vassal/codex-logs/` может о�
 ```bash
 cd /tmp
 
-PLUGIN_ROOT=/path/to/vassal-litigator-cc
+PLUGIN_ROOT=/path/to/vassal-litigator
 
 for t in "$PLUGIN_ROOT"/tests/smoke/*.sh; do
   bash "$t" "$PLUGIN_ROOT"

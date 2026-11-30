@@ -10,7 +10,7 @@ description: >
 
 # Timeline — Хронология дела
 
-Скилл работает по схеме **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**, а аналитическую сборку хронологии выполняет **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Sidecar-визуализации и `.docx` в этой ветке не используются.
+Скилл работает по схеме **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**, а аналитическую сборку хронологии выполняет **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Sidecar-визуализации и `.docx` в этой ветке не используются.
 
 Main-Sonnet не вставляет в prompt полные тексты документов inline. В субагентный вызов передаются только абсолютные пути к `case.yaml`, `index.yaml`, зеркалам и, при наличии, только к `hearings/*/analysis.md`.
 
@@ -65,9 +65,9 @@ Main-Sonnet не вставляет в prompt полные тексты доку
 
 ## Фаза 3 — Apply (main-Sonnet + Opus-subagent)
 
-1. Собери prompt Opus-subagent строго по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md):
+1. Собери prompt Opus-subagent строго по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md):
    - `ROLE`: `Ты юрист-аналитик в скилле timeline.`
-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
+   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
    - `CONTEXT`: абсолютные пути к `case_root`, `.vassal/case.yaml`, `.vassal/index.yaml`, `.vassal/mirrors/doc-*.md` и доступным `hearings/*/analysis.md`; никакие другие файлы из `hearings/**` в этот контекст не включай.
    - `TASK`: собрать юридическую хронологию без галлюцинаций, опираясь только на указанные файлы; сохранить ручные события `source: user`; обязательно выдать:
      - секцию `## События` с markdown-таблицей, где колонки строго `Дата | Источник | Событие`;

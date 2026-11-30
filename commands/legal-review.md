@@ -9,5 +9,5 @@ description: Первичный правовой анализ дела — ср�
 1. Прочитай скилл `skills/legal-review/SKILL.md` и следуй его инструкциям.
 2. Если `$ARGUMENTS` содержит конкретные вопросы — передай их в скилл как вводную Сюзерена (блок «a) Ответы на вопросы»).
 3. Если `$ARGUMENTS` пуст — выполни полный анализ по всем блокам.
-4. Убедись, что `.vassal/case.yaml` и `.vassal/index.yaml` существуют. Если нет — предложи сначала `/vassal-litigator-cc:init-case` и `/vassal-litigator-cc:intake`.
+4. Убедись, что `.vassal/case.yaml` и `.vassal/index.yaml` существуют. Если нет — предложи сначала `/vassal-litigator:init-case` и `/vassal-litigator:intake`.
 5. Выполни полный pipeline из SKILL.md: загрузка контекста → анализ (Opus) → preview → apply.

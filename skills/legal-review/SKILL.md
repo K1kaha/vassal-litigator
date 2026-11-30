@@ -10,7 +10,7 @@ description: >
 
 # legal-review — Первичный правовой анализ
 
-Скилл работает по паттерну `Sonnet-main -> Opus-subagent -> Sonnet-subagent -> arbitrum-docx` и следует контрактам из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Main-Sonnet не вставляет тексты документов inline: в субагентные вызовы передаются только абсолютные пути.
+Скилл работает по паттерну `Sonnet-main -> Opus-subagent -> Sonnet-subagent -> arbitrum-docx` и следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet не вставляет тексты документов inline: в субагентные вызовы передаются только абсолютные пути.
 
 Итог Ф5a:
 - markdown-оригинал: `.vassal/analysis/legal-review-YYYY-MM-DD.md`
@@ -51,7 +51,7 @@ description: >
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Собери prompt Opus-subagent строго по контрактам 3.0 и 3.1a:
    - `ROLE`: `Ты юрист-аналитик в скилле legal-review.`
-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
+   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
    - `CONTEXT`:
      - `case_root`
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`
@@ -60,7 +60,7 @@ description: >
    - `TASK`:
      - выполнить первичный правовой анализ дела без галлюцинаций;
      - разобрать квалификацию, ключевые правовые вопросы, риски и итоговые выводы;
-     - каждый юридический вывод оформлять в аудируемом формате из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md);
+     - каждый юридический вывод оформлять в аудируемом формате из [shared/conventions.md](../../shared/conventions.md);
      - включить `## Схема сторон` с блоком ````mermaid```;
      - использовать только допустимые верхнеуровневые секции:
        - `## Квалификация`

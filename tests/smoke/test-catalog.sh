@@ -4,7 +4,7 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-catalog.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-catalog.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/ или /private/tmp/.
 Скрипт готовит smoke-окружение, запускает generate_table.py и проверяет

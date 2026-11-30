@@ -4,4 +4,4 @@ description: Перепроверить OCR плохо распознанных 
 
 Запусти skill `reocr` с аргументами: $ARGUMENTS
 
-Формат: `/vassal-litigator-cc:reocr [--force] [doc-NNN ...]`
+Формат: `/vassal-litigator:reocr [--force] [doc-NNN ...]`

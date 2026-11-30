@@ -4,7 +4,7 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-analytical-review.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-analytical-review.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки legal-review
@@ -66,7 +66,7 @@ __SMOKE_CASE__
    cd "__SMOKE_CASE__"
 2. Запусти Claude Code в этой папке.
 3. Если intake ещё не выполнен, сначала сделай init-case + intake на fixture-документах.
-4. Выполни: /vassal-litigator-cc:legal-review
+4. Выполни: /vassal-litigator:legal-review
 5. Подтверди preview/apply.
 
 ОЖИДАЕМЫЙ РЕЗУЛЬТАТ:

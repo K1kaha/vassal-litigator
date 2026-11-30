@@ -9,7 +9,7 @@ description: >
 
 # ReOCR — Повторный OCR через Haiku vision
 
-Скилл оркестрирует **main-Sonnet**. Он выбирает документы, рендерит страницы в PNG через [scripts/render_pages.py](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/scripts/render_pages.py), вызывает **Haiku-subagent** по контракту 3.3B из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md), затем перезаписывает зеркало и запись в `.vassal/index.yaml`.
+Скилл оркестрирует **main-Sonnet**. Он выбирает документы, рендерит страницы в PNG через [scripts/render_pages.py](../../scripts/render_pages.py), вызывает **Haiku-subagent** по контракту 3.3B из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md), затем перезаписывает зеркало и запись в `.vassal/index.yaml`.
 
 ## Предусловия
 
@@ -20,7 +20,7 @@ description: >
 
 ## Разбор аргументов
 
-1. Прочитай аргументы команды `/vassal-litigator-cc:reocr [--force] [doc-NNN ...]`.
+1. Прочитай аргументы команды `/vassal-litigator:reocr [--force] [doc-NNN ...]`.
 2. Выдели флаг `--force` и список `doc-NNN`.
 3. Если явно указаны `doc-NNN`, работай только с ними.
 4. Если `doc-NNN` не указаны, выбери записи из `.vassal/index.yaml`, где одновременно:
@@ -61,7 +61,7 @@ description: >
      ```
      Если `libreoffice` недоступен — сообщи причину, пометь попытку как выполненную и перейди к следующему документу.
    - прочие форматы: сообщи, что формат не поддерживается для `reocr`, пометь попытку как выполненную и перейди к следующему документу.
-3. Собери список `page-*.png` из `TMP` и подготовь prompt Haiku-subagent строго по контракту 3.3B из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md):
+3. Собери список `page-*.png` из `TMP` и подготовь prompt Haiku-subagent строго по контракту 3.3B из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md):
    - `ROLE`: `Ты OCR через vision в скилле reocr.`
    - `CONTEXT`: абсолютный путь к исходнику и список абсолютных путей к PNG.
    - `TASK`: извлечь текст максимально точно, таблицы отдать markdown-таблицами, рукописное помечать `[рукописно: ...]`, неразборчивое — `[неразборчиво]`.
@@ -78,7 +78,7 @@ description: >
 
 ## Перезапись зеркала
 
-Делай read-modify-write существующего frontmatter и синхронизируй его с [shared/mirror-template.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/mirror-template.md).
+Делай read-modify-write существующего frontmatter и синхронизируй его с [shared/mirror-template.md](../../shared/mirror-template.md).
 
 Существующий frontmatter зеркала используй как базу целиком. Не удаляй и не обнуляй поля, которых нет в списке обновлений ниже: должны сохраняться, например, `doc_type`, `source_file`, `parties`, `origin_name`, `intake_batch`, `bundle`, `bundle_item_index`, `needs_manual_review`, `source` и любые другие уже присутствующие поля.
 

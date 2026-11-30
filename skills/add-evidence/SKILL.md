@@ -9,12 +9,12 @@ description: >
 
 # add-evidence — Приём дополнительных доказательств
 
-Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**. Механическую классификацию, черновые подсказки по имени и типу документа main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). Main-Sonnet сам принимает решения о встраивании в существующую хронологию, обновляет индекс и пишет итоговые файлы.
+Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**. Механическую классификацию, черновые подсказки по имени и типу документа main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet сам принимает решения о встраивании в существующую хронологию, обновляет индекс и пишет итоговые файлы.
 
 ## Предусловия
 
 - Дело инициализировано: `.vassal/case.yaml` существует.
-- Intake уже выполнен: в `.vassal/index.yaml` есть хотя бы одна запись. Если индекс пуст — предложи сначала `/vassal-litigator-cc:intake`.
+- Intake уже выполнен: в `.vassal/index.yaml` есть хотя бы одна запись. Если индекс пуст — предложи сначала `/vassal-litigator:intake`.
 - Папка `Входящие документы/` существует и в ней хотя бы один новый файл.
 - Зависимости установлены (`setup.sh` запущен хотя бы один раз).
 - Доступен `Task` с `model: "haiku"` для субагентного вызова по контракту 3.3.
@@ -86,7 +86,7 @@ description: >
    - `source: client`;
    - корректно выставлены `bundle_id`/`role_in_bundle`/`parent_id`, если документ встроен в комплект;
    - для каждого документа вызови `python3 "$PLUGIN_ROOT/scripts/classify_ocr_quality.py" --extraction-method <extraction_method> --confidence <confidence> --total-chars <total_chars> --pages <pages>` и подставь `ocr_quality`/`ocr_quality_reason` из JSON-ответа скрипта. Если `total_chars` или `pages` неизвестны или отсутствуют, передавай значение `""` или `"null"` — скрипт обработает их как `None` и не упадёт.
-3. Если отдельный `/vassal-litigator-cc:reocr` не запускался, для обычного прохода фиксируй `ocr_reattempted: false`. Если качество низкое, обязательно оставь `ocr_quality_reason` и вынеси это в итоговое резюме.
+3. Если отдельный `/vassal-litigator:reocr` не запускался, для обычного прохода фиксируй `ocr_reattempted: false`. Если качество низкое, обязательно оставь `ocr_quality_reason` и вынеси это в итоговое резюме.
 4. Проверь, что для каждой новой записи создано зеркало `.vassal/mirrors/doc-*.md`, а `Входящие документы/` очищена от файлов из плана.
 5. Финальное резюме Сюзерену: `N новых записей, M новых комплектов, J присоединений, S сирот, K изображений → PDF, D пропущено, low/empty OCR: X`.
 

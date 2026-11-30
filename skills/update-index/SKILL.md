@@ -12,7 +12,7 @@ description: >
 
 # Update-Index — Обновление и верификация индекса
 
-Скилл работает по контракту **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он сам читает `.vassal/index.yaml`, сканирует файловую систему, создаёт/удаляет md-зеркала, обновляет `.vassal/history.md` и архивирует лог прогона. При большом числе документов (ориентир: >30 затронутых записей) main-Sonnet может опционально делегировать **Haiku-subagent** только механические grep/YAML-сводки по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md), но все записи в файлы дела делает только main-Sonnet.
+Скилл работает по контракту **preview → confirm → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он сам читает `.vassal/index.yaml`, сканирует файловую систему, создаёт/удаляет md-зеркала, обновляет `.vassal/history.md` и архивирует лог прогона. При большом числе документов (ориентир: >30 затронутых записей) main-Sonnet может опционально делегировать **Haiku-subagent** только механические grep/YAML-сводки по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md), но все записи в файлы дела делает только main-Sonnet.
 
 ## Предусловия
 
@@ -63,7 +63,7 @@ python3 "$PLUGIN_ROOT/scripts/scan_case_state.py" "$CASE_ROOT"
    python3 "$PLUGIN_ROOT/scripts/extract_text.py" "$file" --output-dir "$TMP" > "$OCR_JSON"
    ```
    Перед OCR обязательно приведи `file` к каноническому пути и проверь, что он резолвится внутри корня дела; если путь уводит чтение за пределы case root, останови apply для этого файла. Затем прочитай `saved_to` из JSON-вывода `extract_text.py` и используй именно этот путь к `.txt`. Если нужен ожидаемый `<stem>`, считай его строго как `Path(filepath).stem` в Python, то есть имя файла без последнего суффикса. Перед подготовкой зеркала обязательно проверь, что `extract_text.py` завершился с `exit 0`, `saved_to` присутствует, резолвится внутри текущего `$TMP`, оканчивается на `.txt` и указывает на обычный файл. Если любой из этих пунктов не выполнен, прерви apply для данного файла без записи зеркала и без добавления записи в индекс; молча считать тело пустым запрещено.
-3. Сначала собери candidate-зеркало в `$TMP` по шаблону из [shared/mirror-template.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/mirror-template.md): frontmatter должен отражать будущую запись индекса, а тело зеркала — полный извлечённый текст без усечения по страницам или символам. Не публикуй зеркало в `.vassal/mirrors/` до успешного коммита индекса.
+3. Сначала собери candidate-зеркало в `$TMP` по шаблону из [shared/mirror-template.md](../../shared/mirror-template.md): frontmatter должен отражать будущую запись индекса, а тело зеркала — полный извлечённый текст без усечения по страницам или символам. Не публикуй зеркало в `.vassal/mirrors/` до успешного коммита индекса.
 4. Добавь запись в candidate-версию `.vassal/index.yaml` для нового документа. Минимально зафиксируй:
    - `id`, `title`, `date`, `type`, `source`, `file`, `mirror`;
    - `origin` (`name`, `date`, `batch: update-index-YYYY-MM-DD`);
@@ -112,7 +112,7 @@ python3 "$PLUGIN_ROOT/scripts/scan_case_state.py" "$CASE_ROOT"
 1. Снова прочитай `.vassal/index.yaml` и проверь, что все затронутые surviving-записи читаются и указывают на существующие `file`/`mirror`.
 2. Для всех затронутых документов выставь `ocr_quality`/`ocr_quality_reason` через единый скрипт:
    - вызови `python3 "$PLUGIN_ROOT/scripts/classify_ocr_quality.py" --extraction-method <extraction_method> --confidence <confidence> --total-chars <total_chars> --pages <pages>` и подставь результат в поля. Если `total_chars` или `pages` неизвестны или отсутствуют, передавай значение `""` или `"null"` — скрипт обработает их как `None` и не упадёт.
-3. Для `update-index`, если отдельный `/vassal-litigator-cc:reocr` не запускался, фиксируй `ocr_reattempted: false`.
+3. Для `update-index`, если отдельный `/vassal-litigator:reocr` не запускался, фиксируй `ocr_reattempted: false`.
 6. Для записей с `ocr_quality: ok` всегда ставь `ocr_quality_reason: ""`. Если качество `low` или `empty`, не скрывай это в резюме: перечисли `doc-ID` и причину ручной проверки.
 7. Проверь, что:
    - новые зеркала созданы, а пересозданные зеркала обновлены;

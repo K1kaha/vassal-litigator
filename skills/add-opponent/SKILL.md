@@ -9,7 +9,7 @@ description: >
 
 # add-opponent — Приём документов оппонента
 
-Скилл работает по контракту **plan → review → (revise) → apply → verify → (анализ Opus)**. Файловую часть оркестрирует **main-Sonnet**. Механическая классификация новых файлов и черновые подсказки по именам/типам делегируются **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md). После apply аналитика по доводам оппонента по-прежнему может идти отдельным Opus-проходом.
+Скилл работает по контракту **plan → review → (revise) → apply → verify → (анализ Opus)**. Файловую часть оркестрирует **main-Sonnet**. Механическая классификация новых файлов и черновые подсказки по именам/типам делегируются **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). После apply аналитика по доводам оппонента по-прежнему может идти отдельным Opus-проходом.
 
 ## Предусловия
 

@@ -4,11 +4,11 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-reocr.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-reocr.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение для reocr: плохой скан сначала должен получить
-`ocr_quality: low` после intake, затем после `/vassal-litigator-cc:reocr` перейти
+`ocr_quality: low` после intake, затем после `/vassal-litigator:reocr` перейти
 в `haiku-vision` с `ocr_reattempted: true`.
 EOF
 }
@@ -69,7 +69,7 @@ $SMOKE_CASE
 1. Перейди в smoke-директорию:
    cd "$SMOKE_CASE"
 2. Запусти Claude Code в этой папке.
-3. Выполни /vassal-litigator-cc:init-case и дождись завершения базового intake.
+3. Выполни /vassal-litigator:init-case и дождись завершения базового intake.
 4. Найди doc-ID плохого скана и проверь, что после intake он имеет `ocr_quality: low`:
    export SMOKE_CASE="$SMOKE_CASE"; export PLUGIN_ROOT="$PLUGIN_ROOT"
    source "\$SMOKE_CASE/.smoke-fulltext.sh"
@@ -128,7 +128,7 @@ print((case / mirror_rel).stat().st_size)
 PY
 )
    export VISION_RAW="$SMOKE_CASE/.smoke-vision-raw.md"
-6. Выполни: /vassal-litigator-cc:reocr \$BAD_SCAN_ID
+6. Выполни: /vassal-litigator:reocr \$BAD_SCAN_ID
 7. В CI/ручной отладке сохрани сырой markdown OUTPUT Haiku-subagent до перезаписи зеркала в:
    \$VISION_RAW
 8. Проверь результат reocr:

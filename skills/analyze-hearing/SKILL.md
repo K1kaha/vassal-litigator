@@ -11,7 +11,7 @@ description: >
 
 # analyze-hearing — Анализ транскрипции заседания
 
-Скилл оркестрируется **main-Sonnet**. Нормализацию входа, сохранение файлов и обновление метаданных делает main-Sonnet; глубокий юридический анализ делает **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md).
+Скилл оркестрируется **main-Sonnet**. Нормализацию входа, сохранение файлов и обновление метаданных делает main-Sonnet; глубокий юридический анализ делает **Opus-subagent** по контрактам 3.0 и 3.1c из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
 
 Ключевой принцип: транскрипция сохраняется как отдельный артефакт заседания и анализируется как самостоятельный источник. В этой ветке нет `.docx`, нет Sonnet-subagent и нет отдельного «клиентского brief» через formatter.
 
@@ -63,7 +63,7 @@ description: >
 
 1. Подготовь prompt Opus-subagent строго по контрактам 3.0 и 3.1c:
    - `ROLE`: `Ты юрист-аналитик в скилле analyze-hearing.`
-   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/conventions.md).
+   - `THINKING`: `think hard` по умолчанию или override из [shared/conventions.md](../../shared/conventions.md).
    - `CONTEXT`:
      - `case_root`;
      - абсолютные пути к `.vassal/case.yaml`, `.vassal/index.yaml`, `.vassal/mirrors/doc-*.md`;

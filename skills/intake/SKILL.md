@@ -12,13 +12,13 @@ description: >
 
 # Intake — Приём материалов клиента
 
-Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он читает метаданные дела, запускает локальные скрипты, пишет план, обновляет `.vassal/index.yaml` и `.vassal/history.md`, архивирует план и чистит временные каталоги. Механическую классификацию и черновые подсказки по именам/типам main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md).
+Скилл работает по контракту **plan → review → (revise) → apply → verify**. Оркестрацию ведёт **main-Sonnet**: он читает метаданные дела, запускает локальные скрипты, пишет план, обновляет `.vassal/index.yaml` и `.vassal/history.md`, архивирует план и чистит временные каталоги. Механическую классификацию и черновые подсказки по именам/типам main-Sonnet делегирует **Haiku-subagent** по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md).
 
 Main-Sonnet не вставляет в subagent prompt полные тексты исходников. Он передаёт только абсолютные пути и короткие OCR-фрагменты по правилам `shared/subagent-dispatch.md` и `shared/conventions.md`.
 
 ## Предусловия
 
-- Дело инициализировано: существует `.vassal/case.yaml`. Если нет — предложи запустить `/vassal-litigator-cc:init-case`.
+- Дело инициализировано: существует `.vassal/case.yaml`. Если нет — предложи запустить `/vassal-litigator:init-case`.
 - Существует папка `Входящие документы/` и в ней хотя бы один файл. Если папки нет или она пуста — сообщи Сюзерену и останови intake.
 - В корне дела существует `.vassal/index.yaml` (после `init-case` гарантированно есть).
 - Установлены зависимости (`tesseract`, `ocrmypdf`, `unzip`, `7z`, `tar`, `unrar`, Python-пакеты). Если `[PLUGIN_ROOT]/scripts/setup.sh` на этой машине ещё не запускался — запусти один раз.
@@ -44,7 +44,7 @@ Main-Sonnet не вставляет в subagent prompt полные тексты
    python3 "$PLUGIN_ROOT/scripts/prepare_intake_workdir.py" "$INCOMING_DIR" --work-dir "$WORK_DIR"
    ```
    Распарси JSON: поля `files[]` (каждый элемент: `source_path`, `extracted_text_preview`, `needs_image_to_pdf`, `archive_src`), `archives_unpacked`, `unsupported`. Если `unsupported[]` не пуст — сообщи Сюзерену о неподдерживаемых или проблемных архивах. Передай список `files[]` в Haiku-subagent для планирования.
-3. Для механической классификации собери prompt субагента по контракту 3.3A из [shared/subagent-dispatch.md](/Users/strigov/Documents/Claude/Projects/Suzerain/plugins/vassal-litigator/shared/subagent-dispatch.md):
+3. Для механической классификации собери prompt субагента по контракту 3.3A из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md):
    - `ROLE`: обработчик файлов в скилле `intake`;
    - `CONTEXT`: `case_root`, `work_dir`, список `files[]` из JSON скрипта (поля `source_path` и `extracted_text_preview`);
    - `TASK`: вернуть `new_name` и `doc_type`;

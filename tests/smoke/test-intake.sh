@@ -4,7 +4,7 @@ set -euo pipefail
 
 print_usage() {
     cat <<'EOF'
-USAGE: bash tests/smoke/test-intake.sh /path/to/vassal-litigator-cc
+USAGE: bash tests/smoke/test-intake.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки intake
@@ -69,7 +69,7 @@ $SMOKE_CASE
 1. Перейди в smoke-директорию:
    cd "$SMOKE_CASE"
 2. Запусти Claude Code в этой папке.
-3. Выполни: /vassal-litigator-cc:init-case
+3. Выполни: /vassal-litigator:init-case
 4. Заполни карточку (если init-case запросит):
    - Клиент: ООО "Ромашка" (истец)
    - Оппонент: ООО "Лютик" (ответчик)
