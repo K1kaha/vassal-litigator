@@ -80,7 +80,7 @@ __SMOKE_CASE__
 
 ПРЕДУСЛОВИЯ:
 - Claude Code запущен в окружении, где доступен `Task(model=opus)`
-- Доступен formatter `arbitrum-docx`
+- Доступен `python-docx` для `scripts/md_to_docx.py`
 - В этом каталоге уже выполнены `init-case`, intake и желательно `build-position`
 
 ДЕТЕРМИНИСТИЧЕСКАЯ ЗАГОТОВКА:

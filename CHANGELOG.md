@@ -1,3 +1,26 @@
+## [0.8.0] — 2026-11-30
+
+### Breaking
+
+- Удалена зависимость от внешнего скилла `arbitrum-docx`. Контракт 3.2 больше не диспатчит Sonnet-subagent: `.docx` собирает main через встроенный скрипт.
+
+### Added
+
+- `scripts/md_to_docx.py` — детерминированная сборка `.docx` из markdown (python-docx): шапка суда и сторон из `case.yaml`, типы `processual` / `analytical` / `letter`, таблицы, списки, нумерация страниц, блок подписи представителя.
+- `tests/unit/test_md_to_docx.py`.
+
+### Changed
+
+- `legal-review`, `build-position`, `prepare-hearing`, `draft-judgment`, `appeal`, `cassation` вызывают `scripts/md_to_docx.py` с явным заголовком документа.
+
+### Fixed
+
+- Ссылки на `shared/` в SKILL.md были абсолютными путями машины автора — заменены на относительные.
+- Префикс команд `/vassal-litigator-cc:` → `/vassal-litigator:`.
+- Ошибки в справочниках `legal-review/references` (сроки по ТК и ГК, кассация в ВС, претензионный порядок).
+
+---
+
 ## [0.7.0] — 2026-04-24
 
 ### Added

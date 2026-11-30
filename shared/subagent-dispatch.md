@@ -16,7 +16,7 @@
 
 Правила:
 - Субагент не меняет файлы дела в аналитических цепочках. Запись в `.vassal/*` делает main-Sonnet после приёма OUTPUT.
-- Исключения: Sonnet-subagent пишет `.docx` через `arbitrum-docx`; Haiku-subagent может делать `rename`. Право на tool указывается в ROLE.
+- Исключение: Haiku-subagent может делать `rename`. `.docx` пишет main через `scripts/md_to_docx.py` (контракт 3.2). Право на tool указывается в ROLE.
 - Каждый Task-вызов: `subagent_type: "general-purpose"`, `model: <opus|sonnet|haiku>`, `description` 3-5 слов.
 
 ## Контракт 3.1 — Opus-subagent (аналитический)
@@ -91,15 +91,15 @@ OUTPUT:
 
 Парсинг в main-Sonnet:
 - Разрезать по регулярке `^## Ходатайство (\d+): (.+)$` (многострочно).
-- Всё до первого матча → `notes_body` (пишется как `notes.md`, не через `arbitrum-docx`).
+- Всё до первого матча → `notes_body` (пишется как `notes.md`, без конвертации в `.docx`).
 - Каждый сегмент между матчами:
   - `title` = захваченная группа 2 (тема)
   - `index` = захваченная группа 1
   - `body` = текст сегмента без финальной строки `READY_FOR_DOCX: ...`
   - `doc_type` = `processual` (ассерт: строго `processual`)
   - `out_path` = `<case_root>/hearings/YYYY-MM-DD/ходатайство-<index>-<slug(title)>.docx`
-- Для каждого сегмента main-Sonnet диспатчит отдельный Sonnet-subagent по контракту 3.2; итог — массив путей к `.docx` + путь к `notes.md`.
-- Ассерт перед диспатчем: `N ≥ 1`; каждый сегмент оканчивается ровно одной строкой `READY_FOR_DOCX: processual`. Если ассерт падает — main возвращает `PARSE_FAILED` и не запускает Sonnet-subagent.
+- Для каждого сегмента main вызывает `scripts/md_to_docx.py` по контракту 3.2; итог — массив путей к `.docx` + путь к `notes.md`.
+- Ассерт перед диспатчем: `N ≥ 1`; каждый сегмент оканчивается ровно одной строкой `READY_FOR_DOCX: processual`. Если ассерт падает — main возвращает `PARSE_FAILED` и не создаёт `.docx`.
 
 ### 3.1c — markdown-only без `.docx`
 
@@ -125,7 +125,7 @@ OUTPUT:
     - analyze-hearing: `## Ход заседания`, `## Речевые паттерны`,
       `## Тактика оппонента`, `## Реакции суда`, `## Выводы`.
   Маркер `READY_FOR_DOCX` отсутствует: `.docx` не создаётся,
-  Sonnet-subagent по контракту 3.2 не диспатчится.
+  контракт 3.2 не применяется.
 ````
 
 Парсинг в main-Sonnet:
@@ -135,36 +135,26 @@ OUTPUT:
 - Никакого регэкспа `READY_FOR_DOCX` и сегментации на ходатайства.
 - Ассерт для `timeline`: в тексте присутствует блок ```mermaid и ключевое слово `gantt`.
 
-## Контракт 3.2 — Sonnet-subagent (→ arbitrum-docx)
+## Контракт 3.2 — оформление `.docx` (scripts/md_to_docx.py)
 
-```text
-ROLE: Ты форматировщик документов в скилле <skill-name>.
-Имеешь право вызывать Skill tool (arbitrum-docx).
-THINKING: (нет)
-CONTEXT:
-  - markdown_input: <полный текст от Opus-subagent'а>
-  - case_meta:
-      court, case_number, judge, our_party, our_client, other_parties (из .vassal/case.yaml)
-  - out_dir: /abs/path/дело/<skill-specific>/
-  - doc_name: <skill-specific>.docx
-TASK:
-  1. Вызови Skill({
-       skill: "arbitrum-docx",
-       args: {
-         doc_type: <из READY_FOR_DOCX>,
-         header: <из case_meta>,
-         title: <из первого ## в markdown>,
-         body: <markdown_input>
-       }
-     })
-  2. Если Skill tool недоступен — верни SKILL_UNAVAILABLE + markdown_input.
-OUTPUT:
-  ЕДИНСТВЕННАЯ строка: абсолютный путь к созданному .docx
-  ИЛИ: SKILL_UNAVAILABLE
-       <markdown_input без изменений>
+С v0.8.0 `.docx` собирается детерминированным скриптом плагина, без внешнего скилла и без отдельного субагента. Main сам вызывает его после валидации OUTPUT контракта 3.1:
+
+```bash
+python3 "$PLUGIN_ROOT/scripts/md_to_docx.py" \
+  --in <путь к markdown или - для stdin> \
+  --out <abs out_dir>/<doc_name>.docx \
+  --doc-type <processual|analytical|letter>   # из READY_FOR_DOCX \
+  --case-yaml <case_root>/.vassal/case.yaml \
+  --title "<заголовок документа>"
 ```
 
-Main-Sonnet обрабатывает обе ветки: при `SKILL_UNAVAILABLE` сам вызывает `Skill({skill: "arbitrum-docx", ...})`. Эмпирическая ветка выбирается по результату Ф0.
+- Вход — markdown-тело; финальная строка `READY_FOR_DOCX: ...` допускается, скрипт её снимает.
+- `processual`: шапка (суд, номер дела, судья, стороны, представитель) из `case.yaml`, заголовок по центру, Times New Roman 14, абзацный отступ 1,25 см, блок подписи представителя.
+- `analytical`: заголовок, строка «Дело № … — суд», Times New Roman 12, без шапки и подписи.
+- `letter`: заголовок и тело без шапки суда.
+- Блоки ```` ```mermaid ```` в `.docx` заменяются пометкой; схема остаётся в markdown-оригинале.
+- OUTPUT: единственная строка stdout — абсолютный путь к `.docx`; код возврата 0. Ненулевой код — ошибка: покажи stderr и останови скилл, не оставляя частичных файлов.
+- Если `python-docx` не установлен (код 2) — предложи выполнить `bash "$PLUGIN_ROOT/scripts/setup.sh"`; markdown-оригинал при этом уже сохранён.
 
 ## Контракт 3.3 — Haiku-subagent
 

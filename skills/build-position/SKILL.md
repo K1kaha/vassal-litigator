@@ -5,12 +5,12 @@ description: >
   просит «выработать позицию», «подготовить аргументацию», «оценить риски»,
   «разработать стратегию» или «обновить позицию после новых документов».
   Ветка Ф5b: Sonnet-main оркестрирует, Opus-subagent делает анализ по контракту 3.1a,
-  Sonnet-subagent оформляет .docx через arbitrum-docx по контракту 3.2.
+  .docx собирается скриптом md_to_docx.py по контракту 3.2.
 ---
 
 # build-position — Выработка правовой позиции
 
-Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet собирает контекст и проверяет структуру, Opus-subagent формирует позицию, Sonnet-subagent оформляет `.docx`.
+Скилл следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet собирает контекст и проверяет структуру, Opus-subagent формирует позицию, `.docx` собирается скриптом `scripts/md_to_docx.py`.
 
 Итог Ф5b:
 - markdown-оригинал: `<case_root>/positions/position-vN.md`
@@ -22,7 +22,7 @@ description: >
 - Существует `.vassal/index.yaml`.
 - Есть хотя бы одно зеркало в `.vassal/mirrors/doc-*.md`.
 - Доступен `Task(model=opus)`.
-- Доступен formatter `arbitrum-docx`.
+- Доступен `python-docx` для `scripts/md_to_docx.py` (ставит `scripts/setup.sh`).
 
 ## Переменные сессии
 
@@ -51,7 +51,7 @@ description: >
    - что ветка идёт по 3.1a с `READY_FOR_DOCX: analytical`.
 5. Дождись подтверждения.
 
-## Фаза 2 — Apply (main-Sonnet + Opus-subagent + Sonnet-subagent)
+## Фаза 2 — Apply (main-Sonnet + Opus-subagent)
 
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Выполни `mkdir -p {{positions_dir}}` до любых записей и перед повторным вычислением версии.
@@ -93,12 +93,13 @@ description: >
    - если `mkdir` не сработал, считай что `v{{N}}` уже занята другим параллельным запуском, увеличь `N` и повтори попытку;
    - только после успешного `mkdir` зафиксируй `version = N`, `lock_dir`, `md_path` и `docx_path`.
 8. Сохрани markdown-оригинал как есть в `{{md_path}}`, не снимая `{{lock_dir}}` до завершения записи всех итоговых файлов.
-9. Подготовь вызов Sonnet-subagent по контракту 3.2:
-   - `markdown_input` = markdown без последней строки `READY_FOR_DOCX: analytical`
-   - `case_meta` = поля из `.vassal/case.yaml`
+9. Подготовь аргументы `scripts/md_to_docx.py` по контракту 3.2:
+   - `--in` = markdown (файл или `-` для stdin); финальную строку `READY_FOR_DOCX: analytical` скрипт снимает сам
+   - `--doc-type` = `analytical`
+   - `--case-yaml` = `<case_root>/.vassal/case.yaml`
    - `out_dir` = `{{positions_dir}}`
    - `doc_name` = `position-v{{version}}.docx`
-10. Запусти Sonnet-subagent. Если получен `SKILL_UNAVAILABLE`, main-Sonnet сам вызывает `arbitrum-docx`.
+10. Запусти `python3 "$PLUGIN_ROOT/scripts/md_to_docx.py" --in <markdown | -> --out <out_dir>/<doc_name> --doc-type analytical --case-yaml <case_root>/.vassal/case.yaml --title "Правовая позиция по делу"`. Stdout — абсолютный путь к `.docx`; при ненулевом коде возврата покажи stderr и останови скилл (контракт 3.2).
 11. После успешной записи и `{{md_path}}`, и `{{docx_path}}` удали `{{lock_dir}}`. Если после резервирования произошёл сбой до успешного завершения, удали созданный этим запуском `{{lock_dir}}` перед возвратом блокера.
 
 ## Фаза 3 — Verify (main-Sonnet)
@@ -122,14 +123,14 @@ description: >
 ## Дисциплина
 
 - Не использовать sidecar-превью.
-- Не генерировать `.docx` в обход `arbitrum-docx`.
+- Не собирать `.docx` вручную в обход `scripts/md_to_docx.py`.
 - Не добавлять верхнеуровневые `## ` секции вне списка Ф5b.
 - Не вставлять тексты исходников inline в prompt main-Sonnet.
 - Не считать номер версии окончательным на этапе preview: финальный `vN` резервируется только перед записью через атомарный `mkdir` lock-директории.
 
 ## Блокер
 
-Если `Task(model=opus)` недоступен, дважды возвращает невалидный markdown, или formatter-ветка 3.2 не создаёт `.docx` даже после fallback:
+Если `Task(model=opus)` недоступен, дважды возвращает невалидный markdown, или скрипт `md_to_docx.py` (контракт 3.2) не создаёт `.docx` даже после fallback:
 
 - покажи Сюзерену конкретную причину;
 - не записывай частичный `.docx`;

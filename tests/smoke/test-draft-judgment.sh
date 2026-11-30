@@ -8,7 +8,7 @@ USAGE: bash tests/smoke/test-draft-judgment.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки draft-judgment
-по ветке Ф5d: Opus-subagent -> single-document markdown -> Sonnet-subagent -> docx.
+по ветке Ф5d: Opus-subagent -> single-document markdown -> scripts/md_to_docx.py -> docx.
 EOF
 }
 
@@ -76,7 +76,7 @@ __SMOKE_CASE__
 
 ПРЕДУСЛОВИЯ:
 - Claude Code запущен в окружении, где доступен `Task(model=opus)`
-- Доступен formatter `arbitrum-docx`
+- Доступен `python-docx` для `scripts/md_to_docx.py`
 - В этом каталоге уже выполнены `init-case`, intake и хотя бы базовая аналитика дела
 
 ДЕТЕРМИНИСТИЧЕСКАЯ ЗАГОТОВКА:

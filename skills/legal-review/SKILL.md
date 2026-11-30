@@ -5,12 +5,12 @@ description: >
   просит «проанализировать дело», «сделать правовой анализ», «проверить сроки»,
   «оценить перспективы», «проверить досудебный порядок» или «дать правовую оценку».
   Ветка Ф5a: Sonnet-main оркестрирует, Opus-subagent делает анализ по контракту 3.1a,
-  Sonnet-subagent оформляет .docx через arbitrum-docx по контракту 3.2.
+  .docx собирается скриптом md_to_docx.py по контракту 3.2.
 ---
 
 # legal-review — Первичный правовой анализ
 
-Скилл работает по паттерну `Sonnet-main -> Opus-subagent -> Sonnet-subagent -> arbitrum-docx` и следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet не вставляет тексты документов inline: в субагентные вызовы передаются только абсолютные пути.
+Скилл работает по паттерну `Sonnet-main -> Opus-subagent -> scripts/md_to_docx.py` и следует контрактам из [shared/subagent-dispatch.md](../../shared/subagent-dispatch.md). Main-Sonnet не вставляет тексты документов inline: в субагентные вызовы передаются только абсолютные пути.
 
 Итог Ф5a:
 - markdown-оригинал: `.vassal/analysis/legal-review-YYYY-MM-DD.md`
@@ -22,7 +22,7 @@ description: >
 - Существует `.vassal/index.yaml`.
 - Есть хотя бы одно зеркало в `.vassal/mirrors/doc-*.md`.
 - Доступен `Task(model=opus)`.
-- Доступен formatter `arbitrum-docx` по прямой ветке контракта 3.2 или через fallback main-Sonnet.
+- Доступен `python-docx` для `scripts/md_to_docx.py` (ставит `scripts/setup.sh`).
 
 ## Переменные сессии
 
@@ -46,7 +46,7 @@ description: >
    - что итог идёт по single-document ветке 3.1a с финальной строкой `READY_FOR_DOCX: analytical`.
 5. Дождись подтверждения.
 
-## Фаза 2 — Apply (main-Sonnet + Opus-subagent + Sonnet-subagent)
+## Фаза 2 — Apply (main-Sonnet + Opus-subagent)
 
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Собери prompt Opus-subagent строго по контрактам 3.0 и 3.1a:
@@ -79,13 +79,14 @@ description: >
 5. Если `valid=false`, ровно один раз перезапусти Opus-subagent с напоминанием о контракте 3.1a, обязательной структуре и маркере `READY_FOR_DOCX: analytical`, затем повтори валидацию тем же скриптом.
    Если и после retry `valid=false`, покажи `errors` и останови скилл.
 6. Сохрани валидный markdown-оригинал как есть в `{{md_path}}`.
-7. Подготовь вход для Sonnet-subagent по контракту 3.2:
-   - `markdown_input` = markdown без последней строки `READY_FOR_DOCX: analytical`
-   - `case_meta` = поля из `.vassal/case.yaml`: `court`, `case_number`, `judge`, `our_party`, `our_client`, `other_parties`
+7. Подготовь аргументы `scripts/md_to_docx.py` по контракту 3.2:
+   - `--in` = markdown (файл или `-` для stdin); финальную строку `READY_FOR_DOCX: analytical` скрипт снимает сам
+   - `--doc-type` = `analytical`
+   - `--case-yaml` = `<case_root>/.vassal/case.yaml`
    - `out_dir` = `{{analysis_dir}}`
    - `doc_name` = `legal-review-{{today}}.docx`
-8. Запусти Sonnet-subagent по контракту 3.2. Если он возвращает `SKILL_UNAVAILABLE`, main-Sonnet сам вызывает `arbitrum-docx` с теми же `doc_type`, `header`, `title`, `body`.
-9. Ожидаемый итог ветки 3.2: абсолютный путь к созданному `.docx`.
+8. Запусти `python3 "$PLUGIN_ROOT/scripts/md_to_docx.py" --in <markdown | -> --out <out_dir>/<doc_name> --doc-type analytical --case-yaml <case_root>/.vassal/case.yaml --title "Первичный правовой анализ"`. Stdout — абсолютный путь к `.docx`; при ненулевом коде возврата покажи stderr и останови скилл (контракт 3.2).
+9. Ожидаемый итог контракта 3.2: абсолютный путь к созданному `.docx`.
 
 ## Фаза 3 — Verify (main-Sonnet)
 
@@ -108,14 +109,14 @@ description: >
 ## Дисциплина
 
 - Не использовать sidecar-изображения и отдельные графические preview.
-- Не использовать markdown-only ветку 3.1c и не пропускать Sonnet-subagent.
+- Не использовать markdown-only ветку 3.1c и не пропускать сборку `.docx` по контракту 3.2.
 - Не вставлять тексты зеркал inline в prompt main-Sonnet.
 - Не добавлять верхнеуровневые `## ` секции вне списка Ф5a.
-- Не заменять `arbitrum-docx` ручной сборкой `.docx`.
+- Не собирать `.docx` вручную в обход `scripts/md_to_docx.py`.
 
 ## Блокер
 
-Если `Task(model=opus)` недоступен, дважды возвращает невалидный OUTPUT, или formatter-ветка 3.2 не смогла создать `.docx` даже после main-fallback:
+Если `Task(model=opus)` недоступен, дважды возвращает невалидный OUTPUT, или скрипт `md_to_docx.py` (контракт 3.2) не смогла создать `.docx` даже после main-fallback:
 
 - сообщи Сюзерену, какая именно проверка не прошла;
 - не подменяй Opus-анализ или formatter ручной генерацией;

@@ -3,7 +3,7 @@ name: cassation
 description: >
   Кассационная жалоба по single-document ветке Ф5d. Sonnet-main оркестрирует,
   Opus-subagent анализирует существенные нарушения по контракту 3.1a,
-  Sonnet-subagent оформляет .docx через arbitrum-docx по контракту 3.2.
+  .docx собирается скриптом md_to_docx.py по контракту 3.2.
 ---
 
 # cassation — Кассационная жалоба
@@ -16,7 +16,7 @@ description: >
 - Существует `.vassal/index.yaml`.
 - Загружены обжалуемые судебные акты либо их зеркала.
 - Доступен `Task(model=opus)`.
-- Доступен formatter `arbitrum-docx`.
+- Доступен `python-docx` для `scripts/md_to_docx.py` (ставит `scripts/setup.sh`).
 
 ## Переменные сессии
 
@@ -39,7 +39,7 @@ description: >
    - какой путь будет у `.docx`: `{{docx_path}}`.
 5. Дождись подтверждения.
 
-## Фаза 2 — Apply (main-Sonnet + Opus-subagent + Sonnet-subagent)
+## Фаза 2 — Apply (main-Sonnet + Opus-subagent)
 
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1a:
@@ -69,12 +69,13 @@ description: >
    - скрипт должен вернуть `valid=true`.
 5. Если `valid=false`, ровно один раз перезапусти Opus-subagent с напоминанием о контракте 3.1a, допустимых секциях и обязательном `READY_FOR_DOCX: processual`, затем повтори валидацию тем же скриптом.
    Если и после retry `valid=false`, покажи `errors` и останови скилл.
-6. Подготовь вызов Sonnet-subagent по контракту 3.2:
-   - `markdown_input` = markdown без последней строки `READY_FOR_DOCX: processual`
-   - `case_meta` = поля из `.vassal/case.yaml`
+6. Подготовь аргументы `scripts/md_to_docx.py` по контракту 3.2:
+   - `--in` = markdown (файл или `-` для stdin); финальную строку `READY_FOR_DOCX: processual` скрипт снимает сам
+   - `--doc-type` = `processual`
+   - `--case-yaml` = `<case_root>/.vassal/case.yaml`
    - `out_dir` = `<case_root>`
    - `doc_name` = `{{today}} cassation.docx`
-7. Запусти Sonnet-subagent. При `SKILL_UNAVAILABLE` main-Sonnet сам вызывает `arbitrum-docx`.
+7. Запусти `python3 "$PLUGIN_ROOT/scripts/md_to_docx.py" --in <markdown | -> --out <out_dir>/<doc_name> --doc-type processual --case-yaml <case_root>/.vassal/case.yaml --title "Кассационная жалоба"`. Stdout — абсолютный путь к `.docx`; при ненулевом коде возврата покажи stderr и останови скилл (контракт 3.2).
 
 ## Фаза 3 — Verify (main-Sonnet)
 
@@ -89,12 +90,12 @@ description: >
 ## Дисциплина
 
 - Не добавлять верхнеуровневые `## ` секции вне списка Ф5d.
-- Не использовать ручную сборку `.docx` вместо `arbitrum-docx`.
+- Не собирать `.docx` вручную в обход `scripts/md_to_docx.py`.
 - Не смешивать кассационные основания с апелляционной логикой переоценки доказательств.
 
 ## Блокер
 
-Если `Task(model=opus)` недоступен, дважды возвращает невалидный OUTPUT, или formatter-ветка 3.2 не создаёт `.docx`:
+Если `Task(model=opus)` недоступен, дважды возвращает невалидный OUTPUT, или скрипт `md_to_docx.py` (контракт 3.2) не создаёт `.docx`:
 
 - покажи Сюзерену причину;
 - не записывай частичный `.docx`;

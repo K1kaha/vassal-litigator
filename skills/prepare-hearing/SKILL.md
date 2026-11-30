@@ -3,7 +3,7 @@ name: prepare-hearing
 description: >
   Подготовка к заседанию по multi-document ветке: Opus-subagent собирает red/blue-team
   заметки и набор ходатайств, Sonnet-main парсит сегменты по контракту 3.1b,
-  Sonnet-subagent оформляет каждый процессуальный документ через arbitrum-docx.
+  каждый процессуальный документ собирается скриптом md_to_docx.py.
   Используй, когда юрист просит подготовиться к заседанию, собрать ходатайства,
   письменные пояснения или иные процессуальные документы к конкретной дате.
 ---
@@ -18,7 +18,7 @@ description: >
 - Существует `.vassal/index.yaml`.
 - Есть хотя бы одно зеркало в `.vassal/mirrors/doc-*.md`.
 - Доступен `Task(model=opus)`.
-- Доступен formatter `arbitrum-docx`.
+- Доступен `python-docx` для `scripts/md_to_docx.py` (ставит `scripts/setup.sh`).
 
 ## Переменные сессии
 
@@ -50,7 +50,7 @@ description: >
    - что повторный запуск на ту же дату допускается только с `--force`, а публикация идёт через временный каталог с атомарным переносом.
 6. Дождись подтверждения.
 
-## Фаза 2 — Apply (main-Sonnet + Opus-subagent + Sonnet-subagent)
+## Фаза 2 — Apply (main-Sonnet + Opus-subagent)
 
 1. Перед любым `Task(...)` ещё раз проверь, что `.vassal/index.yaml` содержит документы и список доступных `.vassal/mirrors/doc-*.md` не пуст; если документов нет, верни `SKILL_UNAVAILABLE` с reason `no documents` и остановись без создания выходных файлов.
 2. Собери prompt Opus-subagent по контрактам 3.0 и 3.1b:
@@ -79,7 +79,7 @@ description: >
      `python3 "$PLUGIN_ROOT/scripts/validate_opus_output.py" --skill prepare-hearing --contract 3.1b --stdin`;
    - скрипт должен вернуть `valid=true`.
 5. Если `valid=false`, ровно один раз перезапусти Opus-subagent с напоминанием о контракте 3.1b и формате сегментов `## Ходатайство N: ...`, затем повтори валидацию тем же скриптом.
-   Если и после retry `valid=false`, верни `PARSE_FAILED` и остановись без запуска Sonnet-subagent.
+   Если и после retry `valid=false`, верни `PARSE_FAILED` и остановись без создания `.docx`.
 6. До любых записей вычисли полный batch публикации:
    - всё до первого блока `## Ходатайство ...` подготовь как содержимое будущего `notes.md`, но пока не записывай на диск;
    - создай `{{hearings_root}}`, если он отсутствует;
@@ -94,12 +94,13 @@ description: >
    - `doc_name` = `ходатайство-{{index}}-<slug(title)>.docx`;
    - проверь, что имена файлов уникальны внутри batch.
 8. Запиши `notes.md` и все `.docx` только в `{{staging_dir}}`, а не в `{{hearing_dir}}`.
-9. Для каждого сегмента запусти Sonnet-subagent по контракту 3.2:
-   - `markdown_input` = `body`
-   - `case_meta` = поля из `.vassal/case.yaml`
-   - `out_dir` = `{{staging_dir}}`
-   - `doc_name` = вычисленное имя файла
-10. Если Sonnet-subagent возвращает `SKILL_UNAVAILABLE`, main-Sonnet сам вызывает `arbitrum-docx` для этого сегмента.
+9. Для каждого сегмента запусти `python3 "$PLUGIN_ROOT/scripts/md_to_docx.py"` по контракту 3.2:
+   - `--in` = `body` (через stdin `-` или временный файл)
+   - `--doc-type` = `processual`
+   - `--title` = тема из заголовка сегмента (`title`)
+   - `--case-yaml` = `<case_root>/.vassal/case.yaml`
+   - `--out` = `{{staging_dir}}/<вычисленное имя файла>`
+10. Stdout скрипта — абсолютный путь к `.docx`; ненулевой код возврата считается сбоем этого сегмента.
 11. Если хотя бы один сегмент не сформирован, проверка путей не пройдена, либо formatter падает:
    - удали `{{staging_dir}}`;
    - не записывай `notes.md` в финальный каталог;
@@ -124,7 +125,7 @@ description: >
 
 - Не объединять несколько ходатайств в один `.docx`.
 - Не пропускать секцию `## Заметки`.
-- Не записывать `notes.md` через `arbitrum-docx`.
+- Не конвертировать `notes.md` в `.docx`.
 - Не использовать single-document ветку 3.1a для `prepare-hearing`.
 - Не публиковать файлы напрямую в `{{hearing_dir}}`: сначала полный batch в `{{staging_dir}}`, потом атомарный перенос.
 - Не принимать `hearing_date`, не проходящий строгую маску `YYYY-MM-DD`.

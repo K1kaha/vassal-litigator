@@ -8,7 +8,7 @@ USAGE: bash tests/smoke/test-analytical-review.sh /path/to/vassal-litigator
 
 Запускать из директории внутри /tmp/.
 Скрипт готовит smoke-окружение и выводит шаги для ручной проверки legal-review
-по ветке Ф5a: Opus-subagent -> markdown + Mermaid -> Sonnet-subagent -> arbitrum-docx.
+по ветке Ф5a: Opus-subagent -> markdown + Mermaid -> scripts/md_to_docx.py.
 EOF
 }
 
@@ -57,7 +57,7 @@ __SMOKE_CASE__
 
 ПРЕДУСЛОВИЯ:
 - Claude Code запущен в окружении, где доступен `Task(model=opus)`
-- Доступен formatter `arbitrum-docx`
+- Доступен `python-docx` для `scripts/md_to_docx.py`
 - В этом каталоге уже выполнены `init-case` и intake на fixture-документах,
   либо ты сделаешь это перед запуском legal-review
 
